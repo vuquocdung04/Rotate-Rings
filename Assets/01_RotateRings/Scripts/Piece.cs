@@ -20,6 +20,8 @@ namespace RotateRings
     public class Piece : MonoBehaviour
     {
         public static readonly List<Piece> All = new();
+        /// <summary>Raised when a piece breaks, before it is destroyed.</summary>
+        public static event System.Action<Piece> Broken;
 
         bool IsRing => shape.TryGetRingCircle(out _, out _);
 
@@ -632,6 +634,8 @@ namespace RotateRings
             if (IsBroken || !Application.isPlaying) return;
             if (Grips.Count > 0 || HoldsChild) return;
             IsBroken = true;
+            Broken?.Invoke(this);
+            if (TryGetComponent<RingAcorn>(out var acorn)) acorn.Collect();
             RingBreakFX.Spawn(this);
             PlaySfx(AudioKeys.RING_BREAK);
             Destroy(gameObject);

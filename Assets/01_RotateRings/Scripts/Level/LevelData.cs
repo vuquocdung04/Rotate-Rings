@@ -39,6 +39,8 @@ namespace RotateRings
         public float radius = 1.25f;
         public float gapAngle = 70f;
         public float gapCenter = 90f;
+        [Tooltip("An acorn sits inside the ring; it flies to the acorn bar when the ring breaks.")]
+        public bool acorn;
 
         // Pipe
         public List<Vector2> points = new();

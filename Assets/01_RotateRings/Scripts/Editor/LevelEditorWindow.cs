@@ -219,9 +219,33 @@ namespace RotateRings.EditorTools
             EditorGUI.BeginChangeCheck();
             float radius = EditorGUILayout.Slider("Radius", ring.radius, MinRadius, MaxRadius);
             float gap = EditorGUILayout.Slider("Gap", ring.gapAngle, 0f, MaxGap);
-            if (!EditorGUI.EndChangeCheck()) return;
-            Undo.RecordObjects(new Object[] { ring, piece }, "Ring Shape");
-            SetRing(ring, radius, gap);
+            if (EditorGUI.EndChangeCheck())
+            {
+                Undo.RecordObjects(new Object[] { ring, piece }, "Ring Shape");
+                SetRing(ring, radius, gap);
+                MarkDirty();
+            }
+
+            bool hasAcorn = piece.TryGetComponent<RingAcorn>(out var acorn);
+            bool wantAcorn = EditorGUILayout.Toggle(new GUIContent("Acorn", "An acorn sits inside the ring and flies to the acorn bar when it breaks."), hasAcorn);
+            if (wantAcorn != hasAcorn) SetAcorn(piece, acorn, wantAcorn);
+            if (wantAcorn && style.acornSprite == null)
+                EditorGUILayout.HelpBox("PieceStyle has no Acorn Sprite: the acorn is saved but invisible.", MessageType.Warning);
+        }
+
+        void SetAcorn(Piece piece, RingAcorn acorn, bool on)
+        {
+            if (on)
+            {
+                acorn = LevelBuilder.AddAcorn(piece, style);
+                Undo.RegisterCreatedObjectUndo(acorn.sprite.gameObject, "Add Acorn");
+                Undo.RegisterCreatedObjectUndo(acorn, "Add Acorn");
+            }
+            else
+            {
+                if (acorn.sprite != null) Undo.DestroyObjectImmediate(acorn.sprite.gameObject);
+                Undo.DestroyObjectImmediate(acorn);
+            }
             MarkDirty();
         }
 

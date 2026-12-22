@@ -51,6 +51,12 @@ namespace RotateRings
         public Vector2 clampSize = new(0.56f, 0.72f);
         public Sprite clampSprite;
 
+        [Header("Acorn")]
+        [Tooltip("Acorn drawn inside a ring that carries one (also the sprite that flies to the acorn bar).")]
+        public Sprite acornSprite;
+        [Tooltip("Height of the acorn, world units.")]
+        public float acornSize = 1.3f;
+
         [Header("Materials")]
         public Material body;
         public Material shadow;

@@ -53,6 +53,7 @@ namespace RotateRings
                 ring.gapAngle = d.gapAngle;
                 ring.gapCenter = d.gapCenter;
                 ring.Apply();
+                if (d.acorn) AddAcorn(p, style);
             }
             else
             {
@@ -76,6 +77,20 @@ namespace RotateRings
             if (!link.metalSleeve) link.sleeveOffset = sleeveOffset; // saved per link
             link.Layout();
             return link;
+        }
+
+        /// <summary>Puts an acorn in the middle of a ring (child sprite + RingAcorn). Returns the existing one if any.</summary>
+        public static RingAcorn AddAcorn(Piece ring, PieceStyle style)
+        {
+            if (ring.TryGetComponent<RingAcorn>(out var existing)) return existing;
+            var go = new GameObject("Acorn");
+            go.transform.SetParent(ring.transform, false);
+            var acorn = ring.gameObject.AddComponent<RingAcorn>();
+            acorn.sprite = go.AddComponent<SpriteRenderer>();
+            acorn.sprite.sprite = style.acornSprite;
+            acorn.size = style.acornSize;
+            acorn.Layout();
+            return acorn;
         }
 
         /// <param name="angle">Rings: local angle.</param>
@@ -182,6 +197,7 @@ namespace RotateRings
                     pd.radius = Round(ring.radius);
                     pd.gapAngle = Round(ring.gapAngle);
                     pd.gapCenter = Round(ring.gapCenter);
+                    pd.acorn = p.TryGetComponent<RingAcorn>(out _);
                 }
                 else if (p.TryGetComponent<PipeShape>(out var pipe))
                 {

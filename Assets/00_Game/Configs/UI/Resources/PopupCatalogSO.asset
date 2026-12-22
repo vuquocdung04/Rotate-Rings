@@ -62,3 +62,17 @@ MonoBehaviour:
     closeOnBackdropClick: 0
     peekOnBackdropHold: 0
     peekFadeDuration: 0.15
+  - typeName: RankListBox
+    preload: 0
+    animDuration: 0.3
+    backdropAlpha: 0.95
+    closeOnBackdropClick: 0
+    peekOnBackdropHold: 0
+    peekFadeDuration: 0.15
+  - typeName: LevelCompleteBox
+    preload: 0
+    animDuration: 0.3
+    backdropAlpha: 0.95
+    closeOnBackdropClick: 0
+    peekOnBackdropHold: 0
+    peekFadeDuration: 0.15

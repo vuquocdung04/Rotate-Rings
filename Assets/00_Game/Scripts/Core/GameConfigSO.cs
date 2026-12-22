@@ -49,4 +49,16 @@ public class GameConfigSO : ScriptableObject
     public int LevelTest => Mathf.Max(1, levelTest);
 
     public int CurrentLevel => Testing ? LevelTest : UseProfile.Level;
+
+    [Header("Rank List")]
+    [Tooltip("Acorn multiplier shown on the rank list (one of RankListBox's tabs: 1, 2, 4, 8, 10).")]
+    [SerializeField] private int acornMultiplier = 1;
+
+    public int AcornMultiplier => Mathf.Max(1, acornMultiplier);
+
+    [Header("Level Gift")]
+    [Tooltip("Levels to clear for one gift (segments of the bar on LevelCompleteBox).")]
+    [SerializeField] private int giftEveryLevels = 6;
+
+    public int GiftEveryLevels => Mathf.Max(1, giftEveryLevels);
 }

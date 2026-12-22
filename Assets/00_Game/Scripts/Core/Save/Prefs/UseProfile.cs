@@ -3,6 +3,7 @@ using System;
 public static class UseProfile
 {
     public static int Level { get => GamePrefs.Get(StringHelper.LEVEL, 1); set => GamePrefs.Set(StringHelper.LEVEL, value); }
+    public static int Acorn { get => GamePrefs.Get(StringHelper.ACORN, 0); set => GamePrefs.Set(StringHelper.ACORN, value); }
     public static int Coin { get => GamePrefs.Get(StringHelper.COIN, 0); set => GamePrefs.Set(StringHelper.COIN, value); }
 
     // --- SETTINGS ---

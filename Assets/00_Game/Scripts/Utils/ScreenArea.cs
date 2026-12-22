@@ -80,7 +80,10 @@ namespace Core.GameUI.Util
         private Rect SafeViewport()
         {
             Rect full = new Rect(0f, 0f, 1f, 1f);
-            Vector2 screen = ScreenSize();
+
+            // Screen.safeArea and Screen.width/height always describe the same surface (Game view, Simulator
+            // device, or the Scene view while gizmos draw), so normalizing by them stays correct in every mode.
+            Vector2 screen = new Vector2(Screen.width, Screen.height);
             if (screen.x <= 0f || screen.y <= 0f)
                 return full;
 
@@ -111,17 +114,6 @@ namespace Core.GameUI.Util
                 Mathf.Min(worldMin.y, worldMax.y),
                 Mathf.Max(worldMin.x, worldMax.x),
                 Mathf.Max(worldMin.y, worldMax.y));
-        }
-
-        private Vector2 ScreenSize()
-        {
-#if UNITY_EDITOR
-            Vector2 gameView = UnityEditor.Handles.GetMainGameViewSize();
-
-            if (gameView.x > 0f && gameView.y > 0f)
-                return gameView;
-#endif
-            return new Vector2(Screen.width, Screen.height);
         }
 
         private void Awake()

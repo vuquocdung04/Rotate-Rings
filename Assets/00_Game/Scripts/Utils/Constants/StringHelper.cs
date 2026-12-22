@@ -5,6 +5,7 @@ public class StringHelper
     public const string ONOFF_VIB = "ONOFF_VIB";
 
     public const string COIN = "CoinsAmount";
+    public const string ACORN = "AcornAmount";
     public const string LEVEL = "Level";
 
     public const string HEART = "HEART";

@@ -1,0 +1,14 @@
+spine_daily_box.png
+size:660,540
+filter:Linear,Linear
+pma:false
+fw_gift_blue_big_down
+bounds:2,272,314,266
+fw_gift_blue_big_up
+bounds:318,318,340,220
+fw_gift_red_big_down
+bounds:2,4,314,266
+fw_gift_red_big_up
+bounds:318,96,340,220
+tex_bag_06
+bounds:318,2,276,92

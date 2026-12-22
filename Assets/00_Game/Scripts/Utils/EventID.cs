@@ -5,6 +5,7 @@
     //HOME SCRENE
     CHANGE_COIN = 50,
     CHANGE_HEART = 51,
+    CHANGE_ACORN = 52,
     POPUP_OPENED = 53,
     POPUP_CLOSED = 54,
 

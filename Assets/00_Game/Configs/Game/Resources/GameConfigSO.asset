@@ -14,4 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameConfigSO
   targetFrameRate: 60
   testing: 1
-  levelTest: 3
+  levelTest: 5
+  acornMultiplier: 2

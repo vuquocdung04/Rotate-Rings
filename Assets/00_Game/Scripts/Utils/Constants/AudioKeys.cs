@@ -5,30 +5,88 @@
 
 public static class AudioKeys
 {
+    public const string ACORN_COLLECT = "AcornCollect";
+    public const string ACORN_COUNT_UP = "AcornCountUp";
+    public const string CHAIN_BREAK = "ChainBreak";
+    public const string CHEST_POP = "ChestPop";
+    public const string CHEST_UNLOCK = "ChestUnlock";
+    public const string CLAMP_UNLOCK = "ClampUnlock";
     public const string CLICK = "Click";
     public const string COINS = "Coins";
+    public const string HARD_LEVEL = "HardLevel";
+    public const string ITEM_ADD = "ItemAdd";
+    public const string LEVEL_COMPLETE = "LevelComplete";
     public const string MAIN_MENU_MUSIC_COVER_2 = "Main Menu Music (Cover) 2";
+    public const string MUSIC_LEVEL = "MusicLevel";
+    public const string MUSIC_MAIN = "MusicMain";
     public const string NORMAL_LEVEL_MUSIC_COVER_1 = "Normal Level Music (Cover) 1";
+    public const string PROGRESS_UP = "ProgressUp";
+    public const string RANK_SCORE = "RankScore";
+    public const string RANK_SCORE_BEGIN = "RankScoreBegin";
+    public const string RANK_TAB = "RankTab";
+    public const string RANK_UP = "RankUp";
+    public const string REWARD_DOUBLE = "RewardDouble";
+    public const string REWARD_OPEN = "RewardOpen";
     public const string RING_BLOCKED = "RingBlocked";
     public const string RING_BREAK = "RingBreak";
     public const string RING_RATCHET = "RingRatchet";
+    public const string ROUND_START = "RoundStart";
     public const string SFX_LOSE = "sfx-Lose";
     public const string SFX_REWARD_GIFTBOX = "sfx-RewardGiftbox";
     public const string SFX_WIN = "sfx-Win";
+    public const string SUPER_HARD_LEVEL = "SuperHardLevel";
     public const string TOAST = "Toast";
+    public const string UI_DENY = "UiDeny";
+    public const string VO_AMAZING = "VoAmazing";
+    public const string VO_BRILLIANT = "VoBrilliant";
+    public const string VO_EXCELLENT = "VoExcellent";
+    public const string VO_FANTASTIC = "VoFantastic";
+    public const string VO_GREAT = "VoGreat";
+    public const string VO_INCREDIBLE = "VoIncredible";
+    public const string VO_SQUIRREL = "VoSquirrel";
+    public const string VO_UNBELIEVABLE = "VoUnbelievable";
 
     public static readonly string[] All =
     {
+        ACORN_COLLECT,
+        ACORN_COUNT_UP,
+        CHAIN_BREAK,
+        CHEST_POP,
+        CHEST_UNLOCK,
+        CLAMP_UNLOCK,
         CLICK,
         COINS,
+        HARD_LEVEL,
+        ITEM_ADD,
+        LEVEL_COMPLETE,
         MAIN_MENU_MUSIC_COVER_2,
+        MUSIC_LEVEL,
+        MUSIC_MAIN,
         NORMAL_LEVEL_MUSIC_COVER_1,
+        PROGRESS_UP,
+        RANK_SCORE,
+        RANK_SCORE_BEGIN,
+        RANK_TAB,
+        RANK_UP,
+        REWARD_DOUBLE,
+        REWARD_OPEN,
         RING_BLOCKED,
         RING_BREAK,
         RING_RATCHET,
+        ROUND_START,
         SFX_LOSE,
         SFX_REWARD_GIFTBOX,
         SFX_WIN,
+        SUPER_HARD_LEVEL,
         TOAST,
+        UI_DENY,
+        VO_AMAZING,
+        VO_BRILLIANT,
+        VO_EXCELLENT,
+        VO_FANTASTIC,
+        VO_GREAT,
+        VO_INCREDIBLE,
+        VO_SQUIRREL,
+        VO_UNBELIEVABLE,
     };
 }

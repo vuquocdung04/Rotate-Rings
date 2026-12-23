@@ -1,4 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
+
+public enum LevelDifficulty
+{
+    Normal,
+    Hard,
+    VeryHard,
+}
 
 [CreateAssetMenu(menuName = "Base/Game/Game Config", fileName = "GameConfigSO")]
 public class GameConfigSO : ScriptableObject
@@ -48,17 +56,60 @@ public class GameConfigSO : ScriptableObject
 
     public int LevelTest => Mathf.Max(1, levelTest);
 
+    /// <summary>Next level while testing (Editor): the next button moves the test level on instead of the saved progress.</summary>
+    public void SetLevelTest(int level) => levelTest = Mathf.Max(1, level);
+
     public int CurrentLevel => Testing ? LevelTest : UseProfile.Level;
 
     [Header("Rank List")]
-    [Tooltip("Acorn multiplier shown on the rank list (one of RankListBox's tabs: 1, 2, 4, 8, 10).")]
-    [SerializeField] private int acornMultiplier = 1;
+    [Tooltip("Editor only: forces the rank list's multiplier (1, 2, 4, 8, 10). 0 = automatic, from levels cleared today.")]
+    [SerializeField] private int acornMultiplier = 0;
+    [Tooltip("Levels cleared today needed for each multiplier tab (×1, ×2, ×4, ×8, ×10), this level included.")]
+    [SerializeField] private int[] levelsForMultiplier = { 1, 3, 6, 10, 15 };
 
-    public int AcornMultiplier => Mathf.Max(1, acornMultiplier);
+    public int AcornMultiplierOverride
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return Mathf.Max(0, acornMultiplier);
+#else
+            return 0;
+#endif
+        }
+    }
+
+    public int[] LevelsForMultiplier => levelsForMultiplier;
 
     [Header("Level Gift")]
     [Tooltip("Levels to clear for one gift (segments of the bar on LevelCompleteBox).")]
     [SerializeField] private int giftEveryLevels = 6;
 
     public int GiftEveryLevels => Mathf.Max(1, giftEveryLevels);
+
+    [Header("Level Difficulty")]
+    [Tooltip("Every Nth level is a hard one, alternating Hard and Very Hard (N=5: 5 Hard, 10 Very Hard, 15 Hard...). 0: none.")]
+    [SerializeField] private int hardEveryLevels = 5;
+
+    public int HardEveryLevels => Mathf.Max(0, hardEveryLevels);
+
+    public LevelDifficulty GetDifficulty(int level)
+    {
+        int every = HardEveryLevels;
+        if (every <= 0 || level <= 0 || level % every != 0) return LevelDifficulty.Normal;
+        return (level / every) % 2 == 1 ? LevelDifficulty.Hard : LevelDifficulty.VeryHard;
+    }
+
+    [Header("Boosters")]
+    [Tooltip("Buy popup texts, icon, price; count and lock of a new player.")]
+    [SerializeField] private List<RotateRings.BoosterSetting> boosters = new();
+
+    public RotateRings.BoosterSetting GetBooster(RotateRings.BoosterType type)
+    {
+        for (int i = 0; i < boosters.Count; i++)
+        {
+            if (boosters[i] != null && boosters[i].type == type) return boosters[i];
+        }
+        return null;
+    }
 }

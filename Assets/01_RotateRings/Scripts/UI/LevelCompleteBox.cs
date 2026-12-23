@@ -18,6 +18,9 @@ public class LevelCompleteBox : BaseBox, IPopupScale
     [SerializeField] SkeletonGraphic squirrel;
     [SpineAnimation(dataField: "squirrel")] [SerializeField] string openAnimation = "open";
     [SpineAnimation(dataField: "squirrel")] [SerializeField] string idleAnimation = "idle1";
+    [Tooltip("Looped once the Next button lights up (after the gift's reward lands in it, when there is one): glow sticks, cheering.")]
+    [SpineAnimation(dataField: "squirrel")] [SerializeField] string cheerAnimation = "idle3";
+    [SerializeField] float cheerMix = 0.2f;
     [SerializeField] RectTransform ribbon;
     [SerializeField] CanvasGroup scoreGroup;
     [SerializeField] TMP_Text txtScore;
@@ -69,6 +72,13 @@ public class LevelCompleteBox : BaseBox, IPopupScale
     [Tooltip("Leave empty to use the reward catalog's icon.")]
     [SerializeField] Sprite rewardIconOverride;
 
+    [Tooltip("Where the reward starts when the box bursts, from the box's pivot: it rises out of the box to its place.")]
+    [SerializeField] Vector2 rewardRiseFrom = new(0f, 120f);
+    [SerializeField] float rewardRiseDuration = 0.45f;
+    [Tooltip("On Claim the reward jumps into the Next button.")]
+    [SerializeField] float claimJumpPower = 260f;
+    [SerializeField] float claimJumpDuration = 0.55f;
+
     /// <summary>Claim x2 asks for this (e.g. a rewarded ad) and gets back true to double. Unset: it doubles at once.</summary>
     public Action<Action<bool>> RequestDoubleReward;
 
@@ -77,10 +87,25 @@ public class LevelCompleteBox : BaseBox, IPopupScale
     [SerializeField] float lightSpin = 20f;
     [SerializeField] float scoreCountDuration = 0.8f;
 
+    [Header("Sounds (AudioKeys)")]
+    [SerializeField] string soundSquirrel = AudioKeys.VO_SQUIRREL;
+    [SerializeField] string soundSegmentFill = AudioKeys.PROGRESS_UP;
+    [Tooltip("The gift box lands.")]
+    [SerializeField] string soundGiftLand = AudioKeys.CHEST_POP;
+    [Tooltip("The lid flies off.")]
+    [SerializeField] string soundGiftOpen = AudioKeys.CHEST_UNLOCK;
+    [Tooltip("The reward rises out of the box.")]
+    [SerializeField] string soundReward = AudioKeys.REWARD_OPEN;
+    [SerializeField] string soundClaimDouble = AudioKeys.REWARD_DOUBLE;
+    [Tooltip("The reward lands in the Next button.")]
+    [SerializeField] string soundClaimLand = AudioKeys.ITEM_ADD;
+
     public Action OnNext;
 
     int score, giftDone, giftTotal;
-    Vector2 giftHome, titleHome;
+    Vector2 giftHome, titleHome, iconHome;
+    Transform iconParent;
+    int iconSibling;
     Sequence giftSeq;
     readonly System.Collections.Generic.List<Image> fills = new();
     Sequence seq;
@@ -102,6 +127,12 @@ public class LevelCompleteBox : BaseBox, IPopupScale
         btnNext.onClick.AddListener(OnClickNext);
         if (giftSpine != null) giftHome = giftSpine.rectTransform.anchoredPosition;
         if (rewardTitle != null) titleHome = rewardTitle.anchoredPosition;
+        if (rewardIcon != null)
+        {
+            iconHome = rewardIcon.rectTransform.anchoredPosition;
+            iconParent = rewardIcon.transform.parent;
+            iconSibling = rewardIcon.transform.GetSiblingIndex();
+        }
         if (btnClaim != null) btnClaim.onClick.AddListener(() => ClaimGift(false));
         if (btnClaimDouble != null) btnClaimDouble.onClick.AddListener(() => ClaimGift(true));
     }
@@ -125,18 +156,24 @@ public class LevelCompleteBox : BaseBox, IPopupScale
             .SetEase(Ease.Linear).SetLoops(-1).SetUpdate(true).SetLink(gameObject);
 
         seq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+        seq.InsertCallback(0.2f, () => AudioManager.Sfx(soundSquirrel));
         seq.Insert(0.35f, ribbon.DOScale(1f, 0.35f).SetEase(Ease.OutBack));
         seq.InsertCallback(0.45f, () => { if (confetti != null) confetti.Play(); });
         seq.Insert(0.6f, scoreGroup.DOFade(1f, 0.2f));
         seq.InsertCallback(0.6f, CountScore);
         seq.Insert(0.75f, message.DOFade(1f, 0.3f));
         seq.Insert(0.9f, btnNext.transform.DOScale(1f, 0.3f).SetEase(Ease.OutBack));
-        seq.InsertCallback(1.2f, () => btnNext.interactable = true);
+        seq.InsertCallback(1.2f, () =>
+        {
+            btnNext.interactable = true;
+            if (!GiftReady) Cheer(); // with a gift, the squirrel cheers once its reward lands in the button
+        });
 
         // Gift bar: this level's segment fills, then the count (or the gift) updates.
         seq.Insert(0.9f, giftPanel.DOFade(1f, 0.3f));
         var fill = fills[giftDone - 1].rectTransform;
         seq.Insert(1.3f, fill.DOScaleX(1f, segmentFillDuration).SetEase(Ease.OutQuad));
+        seq.InsertCallback(1.3f, () => AudioManager.Sfx(soundSegmentFill));
         seq.InsertCallback(1.3f + segmentFillDuration, () =>
         {
             SetLevelsLeft(giftTotal - giftDone);
@@ -226,13 +263,18 @@ public class LevelCompleteBox : BaseBox, IPopupScale
         float t = 0.15f;
         giftSeq.Insert(t, box.DOAnchorPos(giftHome, giftFallDuration).SetEase(Ease.InQuad));
         t += giftFallDuration;
-        giftSeq.InsertCallback(t, () => giftSpine.freeze = false);
+        giftSeq.InsertCallback(t, () =>
+        {
+            giftSpine.freeze = false;
+            AudioManager.Sfx(soundGiftLand);
+        });
         giftSeq.Insert(t, box.DOScale(new Vector3(1.15f, 0.85f, 1f), 0.08f).SetEase(Ease.OutQuad));
         giftSeq.Insert(t + 0.08f, box.DOScale(1f, 0.25f).SetEase(Ease.OutBack));
 
         t += Mathf.Max(0f, giftLidTime - giftFallPose);
         giftSeq.InsertCallback(t, () =>
         {
+            AudioManager.Sfx(soundGiftOpen);
             if (confetti != null) confetti.BurstAt(box.position, 36, 160f, 130f, 0.7f);
         });
         // The lid flies up and fades by the end of the animation; the reward takes its place.
@@ -246,6 +288,17 @@ public class LevelCompleteBox : BaseBox, IPopupScale
         Sprite icon = rewardIconOverride != null ? rewardIconOverride : manager != null ? manager.GetIcon(rewardId) : null;
         if (icon != null) rewardIcon.sprite = icon;
         rewardIcon.preserveAspect = true;
+        // A claim jumped it out to the Next button: back in the reward group.
+        var iconRect = rewardIcon.rectTransform;
+        iconRect.DOKill();
+        if (iconRect.parent != iconParent)
+        {
+            iconRect.SetParent(iconParent, false);
+            iconRect.SetSiblingIndex(iconSibling);
+        }
+        iconRect.anchoredPosition = iconHome;
+        iconRect.localScale = Vector3.one;
+        rewardIcon.gameObject.SetActive(true);
         txtRewardAmount.text = manager != null ? manager.Format(rewardId, rewardAmount) : rewardAmount.ToString();
 
         rewardGroup.DOKill();
@@ -260,6 +313,7 @@ public class LevelCompleteBox : BaseBox, IPopupScale
     {
         giftSeq.InsertCallback(t, () =>
         {
+            AudioManager.Sfx(soundReward);
             rewardGroup.gameObject.SetActive(true);
             if (rewardRays != null)
                 rewardRays.DOLocalRotate(new Vector3(0f, 0f, -360f), 360f / Mathf.Max(1f, lightSpin), RotateMode.FastBeyond360)
@@ -272,9 +326,17 @@ public class LevelCompleteBox : BaseBox, IPopupScale
             rewardRays.localScale = Vector3.zero;
             giftSeq.Insert(t, rewardRays.DOScale(1f, 0.4f).SetEase(Ease.OutBack));
         }
+        // The reward rises out of the box (small) to its place, growing as it goes.
         var icon = rewardIcon.rectTransform;
         icon.localScale = Vector3.zero;
-        giftSeq.Insert(t, icon.DOScale(1f, 0.4f).SetEase(Ease.OutBack));
+        giftSeq.InsertCallback(t, () =>
+        {
+            var box = giftSpine.rectTransform;
+            icon.position = box.TransformPoint((Vector3)rewardRiseFrom);
+            icon.localScale = Vector3.one * 0.3f;
+        });
+        giftSeq.Insert(t, icon.DOAnchorPos(iconHome, rewardRiseDuration).SetEase(Ease.OutBack));
+        giftSeq.Insert(t, icon.DOScale(1f, rewardRiseDuration).SetEase(Ease.OutBack));
         txtRewardAmount.transform.localScale = Vector3.zero;
         giftSeq.Insert(t + 0.2f, txtRewardAmount.transform.DOScale(1f, 0.25f).SetEase(Ease.OutBack));
 
@@ -311,17 +373,41 @@ public class LevelCompleteBox : BaseBox, IPopupScale
         if (manager != null && !string.IsNullOrEmpty(rewardId)) manager.Grant(rewardId, rewardAmount * times);
         else Debug.LogWarning($"[LevelCompleteBox] Gift not granted: no RewardManager or reward id ({rewardId} x{rewardAmount * times}).");
 
-        if (times > 1) txtRewardAmount.transform.DOPunchScale(Vector3.one * 0.4f, 0.3f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
+        if (times > 1)
+        {
+            AudioManager.Sfx(soundClaimDouble);
+            txtRewardAmount.transform.DOPunchScale(Vector3.one * 0.4f, 0.3f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
+        }
         giftSeq?.Kill();
         giftSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
-        giftSeq.AppendInterval(times > 1 ? 0.3f : 0f);
-        giftSeq.Append(giftLayer.DOFade(0f, 0.25f));
-        giftSeq.AppendCallback(() =>
+        float t = times > 1 ? 0.3f : 0f;
+
+        // The reward jumps out of the dimmed layer into the Next button, while the layer fades away under it.
+        var icon = rewardIcon.rectTransform;
+        giftSeq.InsertCallback(t, () =>
         {
+            icon.SetParent(mainPanel, true);
+            icon.SetAsLastSibling();
             if (rewardRays != null) rewardRays.DOKill();
-            giftLayer.gameObject.SetActive(false);
-            btnNext.interactable = true;
         });
+        giftSeq.Insert(t, giftLayer.DOFade(0f, 0.3f));
+        Vector3 target = btnNext.transform.position;
+        float power = claimJumpPower * mainPanel.lossyScale.y;
+        giftSeq.Insert(t, icon.DOJump(target, power, 1, claimJumpDuration).SetEase(Ease.InQuad));
+        giftSeq.Insert(t, icon.DOScale(0.35f, claimJumpDuration).SetEase(Ease.InQuad));
+        t += claimJumpDuration;
+        giftSeq.InsertCallback(t, () =>
+        {
+            AudioManager.Sfx(soundClaimLand);
+            rewardIcon.gameObject.SetActive(false);
+            giftLayer.gameObject.SetActive(false);
+            if (confetti != null) confetti.BurstAt(btnNext.transform.position, 18, 120f, 100f, 0.5f);
+            btnNext.transform.DOKill(true);
+            btnNext.transform.localScale = Vector3.one;
+            btnNext.transform.DOPunchScale(Vector3.one * 0.15f, 0.35f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
+        });
+        giftSeq.InsertCallback(t + 0.2f, () => btnNext.interactable = true);
+        giftSeq.InsertCallback(t, Cheer);
     }
 
     void PlaySquirrel()
@@ -337,11 +423,20 @@ public class LevelCompleteBox : BaseBox, IPopupScale
         squirrel.Update(0f);
     }
 
+    /// <summary>The Next button lights up: the squirrel switches to its cheering loop.</summary>
+    void Cheer()
+    {
+        if (squirrel == null || string.IsNullOrEmpty(cheerAnimation)) return;
+        if (!squirrel.IsValid) squirrel.Initialize(false);
+        var entry = squirrel.AnimationState.SetAnimation(0, cheerAnimation, true);
+        if (entry != null) entry.MixDuration = cheerMix;
+    }
+
     void CountScore()
     {
         countCts?.Cancel();
         countCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
-        txtScore.CountTo(score, scoreCountDuration, 0, v => Mathf.RoundToInt((float)v).ToString(), countCts.Token).Forget();
+        txtScore.CountTo(score, scoreCountDuration, 0, v => Mathf.RoundToInt((float)v).ToString("N0"), countCts.Token).Forget();
     }
 
     void OnClickNext()

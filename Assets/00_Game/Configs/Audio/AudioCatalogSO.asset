@@ -92,3 +92,195 @@ MonoBehaviour:
     volume: 1
     minPitch: 0.95
     maxPitch: 1.05
+  - key: MusicLevel
+    variants:
+    - {fileID: 8300000, guid: 5f4567fd0887bf745be785571282286d, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: MusicMain
+    variants:
+    - {fileID: 8300000, guid: 61ee4fa14eb9c8c4385d937b9f38abd5, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: RoundStart
+    variants:
+    - {fileID: 8300000, guid: 54a2e88352823b84f8f6bcc356a6eb53, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: LevelComplete
+    variants:
+    - {fileID: 8300000, guid: cc88186e57472b9478fb48dfa0d46222, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: AcornCollect
+    variants:
+    - {fileID: 8300000, guid: ae61625c1b780bc4d8d3a65e779653a1, type: 3}
+    volume: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+  - key: AcornCountUp
+    variants:
+    - {fileID: 8300000, guid: da7d31d2190ab7342be5392db52af742, type: 3}
+    volume: 1
+    minPitch: 0.95
+    maxPitch: 1.08
+  - key: ChainBreak
+    variants:
+    - {fileID: 8300000, guid: e16358c036735b34491981fba69d59f0, type: 3}
+    volume: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+  - key: ClampUnlock
+    variants:
+    - {fileID: 8300000, guid: c4ac1672c00720d488c747f63ac2d676, type: 3}
+    volume: 1
+    minPitch: 0.95
+    maxPitch: 1.05
+  - key: VoGreat
+    variants:
+    - {fileID: 8300000, guid: 4fa5b20d28460154a99118fa1fe0c085, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: VoExcellent
+    variants:
+    - {fileID: 8300000, guid: 7c9c00e437fb6f445b43534b7685f8a1, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: VoAmazing
+    variants:
+    - {fileID: 8300000, guid: b2be8ee15296dd24d9f6e402345246b2, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: VoBrilliant
+    variants:
+    - {fileID: 8300000, guid: af0f031653c9d004cb81f1e218fcda71, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: VoUnbelievable
+    variants:
+    - {fileID: 8300000, guid: 3823bbd6b8bd6b14982601e326245654, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: VoSquirrel
+    variants:
+    - {fileID: 8300000, guid: cc43537f3956d5945bb0eada553c77bb, type: 3}
+    - {fileID: 8300000, guid: 2ae0a5a8e38d15c47a0b6d0768692c3d, type: 3}
+    - {fileID: 8300000, guid: d67228977aeecee4fa02f5a32b2a1555, type: 3}
+    - {fileID: 8300000, guid: 22c347cc537f7e94fbb93fc44443c0bf, type: 3}
+    - {fileID: 8300000, guid: 3823695c386bab44ab9a6a8e18ecd140, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: ProgressUp
+    variants:
+    - {fileID: 8300000, guid: a59d9bf5017f0ab49876b722228b0a7b, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: ChestPop
+    variants:
+    - {fileID: 8300000, guid: f8060cf8301c18741b435eb3910ca3af, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: ChestUnlock
+    variants:
+    - {fileID: 8300000, guid: 295d0c90ba0f0f54f9645de04e93c08f, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: RewardOpen
+    variants:
+    - {fileID: 8300000, guid: 4fa7368bb30e9ba498991939568cacaa, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: RewardDouble
+    variants:
+    - {fileID: 8300000, guid: 285a81ce0637fb8489895317cf7bf3d5, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: ItemAdd
+    variants:
+    - {fileID: 8300000, guid: b57f243ca7492ae459a1fafe01b09fb5, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: UiDeny
+    variants:
+    - {fileID: 8300000, guid: f4dbe821c7de35e4f9bf2c0b6c0cf6ce, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: RankTab
+    variants:
+    - {fileID: 8300000, guid: 5019ac665dacd104c986f51bb3a61f26, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: RankScoreBegin
+    variants:
+    - {fileID: 8300000, guid: a45bc7310f70f9147b28f47d7a4d55da, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: RankScore
+    variants:
+    - {fileID: 8300000, guid: 0207f09b3cfa4b84ca0ee4708aa45d8a, type: 3}
+    - {fileID: 8300000, guid: 9ab9fb7d568da8d4d9e82a43e28e9594, type: 3}
+    - {fileID: 8300000, guid: ddc5ad45f7a8a1c45be23537e365919f, type: 3}
+    - {fileID: 8300000, guid: ea848e2f0698e3d4a94a41327a7ea13a, type: 3}
+    - {fileID: 8300000, guid: 3cba1244695450a4aa738c8bc9c6d0d7, type: 3}
+    - {fileID: 8300000, guid: ae889237aeb809440b7b5047b448d7d8, type: 3}
+    - {fileID: 8300000, guid: 41e9cb2e79ad1224dbd70542bec5c6a1, type: 3}
+    - {fileID: 8300000, guid: 0653ddcb736be6b409629c351d5c7e29, type: 3}
+    - {fileID: 8300000, guid: bc7ec0d4d4ab54d4f8b4af463db08a53, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: RankUp
+    variants:
+    - {fileID: 8300000, guid: fd1c697c662e68e4e95f4cae8f62e7ae, type: 3}
+    - {fileID: 8300000, guid: 1140c902b3d15f5418245ac87a6c692b, type: 3}
+    - {fileID: 8300000, guid: 19db9a3e4a9d5c14e8f98a2d98f5e966, type: 3}
+    - {fileID: 8300000, guid: 6190f78322d635b4daa3de8f0ee3d793, type: 3}
+    - {fileID: 8300000, guid: 47a207f5e62e1ce42b1a1693ad6b9a0e, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: HardLevel
+    variants:
+    - {fileID: 8300000, guid: c9caf33a24885764dba3ff8b00145082, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: SuperHardLevel
+    variants:
+    - {fileID: 8300000, guid: 08a41575ad2292b4a8ade53045cf70a8, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: VoFantastic
+    variants:
+    - {fileID: 8300000, guid: 3c9583997c64997469ae0bb36c24911e, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1
+  - key: VoIncredible
+    variants:
+    - {fileID: 8300000, guid: 722a6b20366eaa148aded75369b0b6cb, type: 3}
+    - {fileID: 8300000, guid: eebf0339d3753e440aa51c5b0e1a619b, type: 3}
+    - {fileID: 8300000, guid: c0aee0446dec5b040a4566b60a08c043, type: 3}
+    volume: 1
+    minPitch: 1
+    maxPitch: 1

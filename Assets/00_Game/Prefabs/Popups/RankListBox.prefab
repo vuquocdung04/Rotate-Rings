@@ -532,6 +532,7 @@ RectTransform:
   m_Children:
   - {fileID: 1136064569720361099}
   - {fileID: 2870292007247081992}
+  - {fileID: 6003599232900078654}
   - {fileID: 6083504112661569961}
   - {fileID: 9187753935043050281}
   - {fileID: 2178020245594958634}
@@ -559,6 +560,11 @@ MonoBehaviour:
   imgAvatar: {fileID: 2108387785646070509}
   txtName: {fileID: 472398438148538731}
   txtAcorn: {fileID: 867174410733582492}
+  imgMedal: {fileID: 2592541733621352021}
+  medals:
+  - {fileID: 21300000, guid: 717061f7dda30f24ca203af859a1babf, type: 3}
+  - {fileID: 21300000, guid: 9627493c588030d4eb4f26d11866522e, type: 3}
+  - {fileID: 21300000, guid: c1913bba772af40439a347d5a8df6871, type: 3}
 --- !u!1 &1798829611805029515
 GameObject:
   m_ObjectHideFlags: 0
@@ -1961,6 +1967,81 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &4178950892868038014
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6397832963262815372}
+  - component: {fileID: 2183850277124333163}
+  - component: {fileID: 4550606819957186398}
+  m_Layer: 5
+  m_Name: imgMedal
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &6397832963262815372
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4178950892868038014}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4808436597109261031}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 92, y: 0}
+  m_SizeDelta: {x: 104, y: 101}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2183850277124333163
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4178950892868038014}
+  m_CullTransparentMesh: 1
+--- !u!114 &4550606819957186398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4178950892868038014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 717061f7dda30f24ca203af859a1babf, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &4298176553330673791
 GameObject:
   m_ObjectHideFlags: 0
@@ -2266,12 +2347,29 @@ MonoBehaviour:
   spinFps: 24
   frameContentScale: 1.45
   frameAspect: 1
+  tabSlideDelay: 0.7
+  tabStepDuration: 0.22
+  tabSlideHold: 0.15
+  maxFlyingAcorns: 5
+  flyStagger: 0.1
+  flySpread: 0.3
+  glowSprite: {fileID: 21300000, guid: a540fd8a8d45bd946a023fb320d8a749, type: 3}
+  glowRingSprite: {fileID: 21300000, guid: ae20489f1d443314a8ef59d435a3bb82, type: 3}
+  sparkleSprite: {fileID: 21300000, guid: 9e8170eb92cddca468c75d95c664bd62, type: 3}
+  glowColor: {r: 1, g: 0.86, b: 0.35, a: 1}
+  arrowSprite: {fileID: 21300000, guid: ebbf0f269f1694e45994e92e786a090b, type: 3}
+  arrowColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  arrowSize: {x: 66, y: 60}
+  arrowInterval: 0.11
   botAvatars:
-  - {fileID: 21300000, guid: 8ef227bf1f041b34fb7393fc23f011eb, type: 3}
-  - {fileID: 21300000, guid: 62d0c6d843a09644882aecdd88334591, type: 3}
-  - {fileID: 21300000, guid: 9afc658b537cf59479b3bd3f93b9d720, type: 3}
-  - {fileID: 21300000, guid: 2f1f7d56e6acf434aa685d1a681c3a1c, type: 3}
-  - {fileID: 21300000, guid: 6a86ae1133de52b4e9ced445683477a9, type: 3}
+  - {fileID: 21300000, guid: 441c7494c082061488da584d15aa0a7d, type: 3}
+  - {fileID: 21300000, guid: f0efd43c7ca8db741b025d3b84ee021a, type: 3}
+  - {fileID: 21300000, guid: 2b5eae2215ef91448a359b8ee760114f, type: 3}
+  - {fileID: 21300000, guid: ca38c0479b46ee14e8f4ed60bd775ed2, type: 3}
+  - {fileID: 21300000, guid: 610505a284830234d95225fe9163b15a, type: 3}
+  - {fileID: 21300000, guid: aa2dd59ac680de74fa2329b0db2cc43a, type: 3}
+  - {fileID: 21300000, guid: ffd8822b3607bcb4d905a479a37782ef, type: 3}
+  - {fileID: 21300000, guid: b0aba881a6024fb42b9b82c9735901e6, type: 3}
   playerAvatar: {fileID: 21300000, guid: 8ef227bf1f041b34fb7393fc23f011eb, type: 3}
   playerName: You
   botNames:
@@ -2295,14 +2393,9 @@ MonoBehaviour:
   - Willow
   - Poppy
   - Finn
-  firstRank: 30
-  lastRank: 45
-  startRankMin: 42
-  startRankMax: 44
-  targetRank: 34
-  topAcorns: 60
+  botCount: 50
   acornStep: 3
-  acornJitter: 2
+  botSeed: 20261223
   rowStep: 170
   acornPopDelay: 0.3
   gainCountDuration: 0.4
@@ -2319,6 +2412,11 @@ MonoBehaviour:
   slideDuration: 1.2
   slideEase: 10
   botShiftDuration: 0.15
+  soundTab: RankTab
+  soundCount: RankScoreBegin
+  soundLand: RankScore
+  soundRankUp: RankUp
+  soundPass: RankScore
 --- !u!1 &5004245018882217474
 GameObject:
   m_ObjectHideFlags: 0
@@ -2532,6 +2630,81 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &5336933353681487774
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6003599232900078654}
+  - component: {fileID: 7803503127671198943}
+  - component: {fileID: 2592541733621352021}
+  m_Layer: 5
+  m_Name: imgMedal
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &6003599232900078654
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5336933353681487774}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4621198986565805977}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 92, y: 0}
+  m_SizeDelta: {x: 104, y: 101}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &7803503127671198943
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5336933353681487774}
+  m_CullTransparentMesh: 1
+--- !u!114 &2592541733621352021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5336933353681487774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 717061f7dda30f24ca203af859a1babf, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &5342205221317539086
 GameObject:
   m_ObjectHideFlags: 0
@@ -3667,6 +3840,7 @@ RectTransform:
   - {fileID: 3547043691989671103}
   - {fileID: 5316467280838769559}
   - {fileID: 7769729221822790607}
+  - {fileID: 6397832963262815372}
   - {fileID: 6819203943848871890}
   - {fileID: 8115868273108935277}
   - {fileID: 2013896737307092834}
@@ -3694,6 +3868,11 @@ MonoBehaviour:
   imgAvatar: {fileID: 7520421092107308397}
   txtName: {fileID: 4202757929205016892}
   txtAcorn: {fileID: 4975202914630514429}
+  imgMedal: {fileID: 4550606819957186398}
+  medals:
+  - {fileID: 21300000, guid: 717061f7dda30f24ca203af859a1babf, type: 3}
+  - {fileID: 21300000, guid: 9627493c588030d4eb4f26d11866522e, type: 3}
+  - {fileID: 21300000, guid: c1913bba772af40439a347d5a8df6871, type: 3}
 --- !u!1 &8798051375453305381
 GameObject:
   m_ObjectHideFlags: 0

@@ -43,6 +43,7 @@ namespace RotateRings
         protected override void OnReleased()
         {
             if (!Application.isPlaying) return;
+            AudioManager.Sfx(AudioKeys.CLAMP_UNLOCK);
             if (child != null) RingBreakFX.SpawnClamp(this, child.breakMaterial);
             Destroy(gameObject);
         }

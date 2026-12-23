@@ -1,0 +1,59 @@
+spine_Incredible_combo_06.png
+size:389,1021
+filter:Linear,Linear
+pma:false
+scale:0.55
+Incredible!
+bounds:171,423,596,122
+rotate:90
+Incredible! _03
+bounds:2,6,120,118
+Incredible! _04
+bounds:171,288,110,133
+Incredible! _05
+bounds:283,311,110,102
+offsets:0,3,110,107
+rotate:90
+Incredible! _06
+bounds:124,2,122,114
+rotate:90
+Incredible! _07
+bounds:295,501,64,75
+Incredible! _08
+bounds:295,578,73,74
+offsets:3,3,80,80
+Incredible! _09
+bounds:295,654,82,74
+offsets:3,4,89,81
+Incredible! _10
+bounds:283,201,104,108
+offsets:6,6,116,139
+Incredible! _11
+bounds:2,126,150,144
+Incredible! _12
+bounds:295,425,74,59
+rotate:90
+Incredible! _13
+bounds:240,11,56,72
+Incredible! _14
+bounds:154,148,111,122
+Incredible! _15
+bounds:295,821,97,91
+offsets:10,9,114,103
+rotate:90
+Incredible! __rainbow_shadow
+bounds:2,272,747,167
+offsets:3,4,757,174
+rotate:90
+Incredible_ X_01
+bounds:295,730,88,89
+offsets:3,4,95,96
+Incredible_X_05
+bounds:298,18,51,65
+Incredible_X_07
+bounds:295,920,99,91
+offsets:10,9,114,102
+rotate:90
+Incredible_X_14
+bounds:267,85,114,116
+rotate:90

@@ -1,0 +1,168 @@
+{
+    "version": 1,
+    "name": "level_008",
+    "pieces": [
+        {
+            "id": "p0",
+            "kind": 0,
+            "pos": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "rot": 0.0,
+            "color": 2,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 0.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p1",
+            "kind": 0,
+            "pos": {
+                "x": -3.5,
+                "y": 0.0
+            },
+            "rot": 105.0,
+            "color": 0,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p2",
+            "kind": 0,
+            "pos": {
+                "x": 3.5,
+                "y": 0.0
+            },
+            "rot": 210.0,
+            "color": 1,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p3",
+            "kind": 0,
+            "pos": {
+                "x": -1.75,
+                "y": 3.0299999713897705
+            },
+            "rot": 60.0,
+            "color": 3,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 125.0,
+            "gapCenter": 90.0,
+            "acorn": true,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p4",
+            "kind": 0,
+            "pos": {
+                "x": 1.75,
+                "y": 3.0299999713897705
+            },
+            "rot": 60.0,
+            "color": 4,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 125.0,
+            "gapCenter": 90.0,
+            "acorn": true,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p5",
+            "kind": 0,
+            "pos": {
+                "x": 0.0,
+                "y": -3.5
+            },
+            "rot": 90.0,
+            "color": 9,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        }
+    ],
+    "links": [
+        {
+            "parent": "p0",
+            "child": "p1",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p2",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p3",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p4",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p5",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p1",
+            "child": "p3",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p2",
+            "child": "p4",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        }
+    ],
+    "arms": [],
+    "clamps": []
+}

@@ -55,6 +55,7 @@ namespace RotateRings
             if (sprite == null || !sprite.enabled) return;
             sprite.enabled = false;
             UseProfile.Acorn++;
+            AudioManager.Sfx(AudioKeys.ACORN_COLLECT);
             Collected?.Invoke(sprite.transform.position, size, sprite.sprite);
         }
     }

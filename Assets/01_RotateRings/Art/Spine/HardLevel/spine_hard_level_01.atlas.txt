@@ -1,0 +1,9 @@
+spine_hard_level_01.png
+size:256,128
+filter:Linear,Linear
+pma:false
+scale:0.55
+tip_hard_level_red_fire
+bounds:2,2,80,95
+tip_hard_level_red_fire1
+bounds:84,2,80,95

@@ -48,6 +48,32 @@ public class AudioManager : MonoBehaviour
             }
         }
     }
+    /// <summary>Null-safe shortcut: plays key if the AudioManager is up and key is set.</summary>
+    public static void Sfx(string key)
+    {
+        if (Instance != null && !string.IsNullOrEmpty(key)) Instance.PlaySfx(key);
+    }
+
+    /// <summary>Null-safe: plays a random variant of key and returns its source (null if nothing played),
+    /// so the caller can stop it early, e.g. to cut a voice when the next one starts.</summary>
+    public static AudioSource SfxSource(string key)
+    {
+        if (Instance == null || !Instance.TryGetConfig(key, out string lowerKey, out var config)) return null;
+        return Instance.PlayClipInternal(lowerKey, config.GetRandomClip(), config.GetRandomPitch(), config.volume * Instance.currentSfxVolume);
+    }
+
+    /// <summary>Null-safe: plays the key's variant at index (clamped to the last one), not a random one.
+    /// For stepped sounds such as a count going up note by note.</summary>
+    public static void SfxStep(string key, int index)
+    {
+        if (Instance == null || string.IsNullOrEmpty(key)) return;
+        if (!Instance.TryGetConfig(key, out string lowerKey, out var config)) return;
+        if (config.variants == null || config.variants.Count == 0) return;
+        var clip = config.variants[Mathf.Clamp(index, 0, config.variants.Count - 1)];
+        // Throttle per step, so quick steps of one key don't swallow each other.
+        Instance.PlayClipInternal(lowerKey + "#" + index, clip, config.GetRandomPitch(), config.volume * Instance.currentSfxVolume);
+    }
+
     public void PlaySfx(string key) => PlaySfxInternal(key, null);
 
     public void PlaySfx(string key, float pitch) => PlaySfxInternal(key, pitch);
@@ -91,16 +117,16 @@ public class AudioManager : MonoBehaviour
         PlayClipInternal(clip.name.ToLower(), clip, pitch, currentSfxVolume);
     }
 
-    private void PlayClipInternal(string throttleKey, AudioClip clip, float pitch, float volume)
+    private AudioSource PlayClipInternal(string throttleKey, AudioClip clip, float pitch, float volume)
     {
-        if (!UseProfile.OnSound || clip == null) return;
+        if (!UseProfile.OnSound || clip == null) return null;
 
         if (lastPlayTimes.TryGetValue(throttleKey, out float lastTime) &&
-            Time.time - lastTime < sfxSpamCooldown) return;
+            Time.time - lastTime < sfxSpamCooldown) return null;
         lastPlayTimes[throttleKey] = Time.time;
 
         var sfxObj = SimplePool2.Spawn(sfxPrefab, Vector3.zero, Quaternion.identity);
-        if (sfxObj == null) return;
+        if (sfxObj == null) return null;
 
         var source = sfxObj.GetComponent<AudioSource>();
         source.clip = clip;
@@ -109,6 +135,7 @@ public class AudioManager : MonoBehaviour
         source.Play();
 
         DespawnAfterPlayAsync(sfxObj, clip.length).Forget();
+        return source;
     }
 
     private async Awaitable DespawnAfterPlayAsync(GameObject obj, float delay)
@@ -127,6 +154,13 @@ public class AudioManager : MonoBehaviour
             return;
         }
 
+        // A fade-out still running must not stop what plays now.
+        musicFade++;
+        ApplyMusicVolume();
+
+        // Already playing one of this key's tracks (e.g. a scene reloaded): let it run on.
+        if (asBg.isPlaying && asBg.clip != null && config.variants != null && config.variants.Contains(asBg.clip)) return;
+
         var clip = config.GetRandomClip();
         if (clip == null) return;
 
@@ -135,6 +169,25 @@ public class AudioManager : MonoBehaviour
         asBg.pitch = 1f;
         asBg.Play();
     }
+
+    int musicFade;
+
+    /// <summary>Fades the background music out over fade seconds (unscaled), then stops it. PlayMusic starts it again.</summary>
+    public async void StopMusic(float fade = 0.4f)
+    {
+        if (!asBg.isPlaying) return;
+        int id = ++musicFade;
+        float from = asBg.volume;
+        for (float t = 0f; t < fade; t += Time.unscaledDeltaTime)
+        {
+            asBg.volume = Mathf.Lerp(from, 0f, t / fade);
+            await Awaitable.NextFrameAsync();
+            if (this == null || id != musicFade) return; // destroyed, or PlayMusic took over
+        }
+        asBg.Stop();
+        ApplyMusicVolume();
+    }
+
     public void ToggleSound() => SetSound(!UseProfile.OnSound);
     public void ToggleMusic() => SetMusic(!UseProfile.OnMusic);
 

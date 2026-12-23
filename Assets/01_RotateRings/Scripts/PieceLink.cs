@@ -54,6 +54,7 @@ namespace RotateRings
         // The parent may now be free too.
         protected override void OnReleased()
         {
+            if (Application.isPlaying) AudioManager.Sfx(AudioKeys.CHAIN_BREAK);
             if (Parent != null) Parent.TryBreak();
         }
 

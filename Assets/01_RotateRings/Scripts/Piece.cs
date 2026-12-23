@@ -629,12 +629,27 @@ namespace RotateRings
                 if (l != null) l.Release();
         }
 
+        /// <summary>
+        /// Booster hit: breaks this piece whatever still ties it. Its grips and links all let go first, so what they
+        /// held breaks too if nothing else holds it, then the rest of the board settles as after a normal release.
+        /// </summary>
+        public void ForceBreak()
+        {
+            if (IsBroken || !Application.isPlaying) return;
+            LetGo();
+            TryBreak();
+            SettleAll();
+        }
+
         public void TryBreak()
         {
             if (IsBroken || !Application.isPlaying) return;
             if (Grips.Count > 0 || HoldsChild) return;
             IsBroken = true;
             Broken?.Invoke(this);
+            if (EventDispatcher.EventDispatcher.HasInstance() &&
+                EventDispatcher.EventDispatcher.Instance.HasListener(EventID.RING_BROKEN))
+                EventDispatcher.EventDispatcher.Instance.PostEvent(EventID.RING_BROKEN, this);
             if (TryGetComponent<RingAcorn>(out var acorn)) acorn.Collect();
             RingBreakFX.Spawn(this);
             PlaySfx(AudioKeys.RING_BREAK);

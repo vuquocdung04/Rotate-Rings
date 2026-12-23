@@ -14,5 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameConfigSO
   targetFrameRate: 60
   testing: 1
-  levelTest: 5
-  acornMultiplier: 2
+  levelTest: 1
+  acornMultiplier: 0
+  levelsForMultiplier: 0100000003000000060000000a0000000f000000
+  giftEveryLevels: 6
+  hardEveryLevels: 5
+  boosters:
+  - type: 0
+    title: Rocket
+    description: Launch a rocket to break any ring in its way!
+    icon: {fileID: 4244532195509974397, guid: d51243ed645c9ef489b7c21363f6217d, type: 3}
+    buyAmount: 3
+    price: 600
+    freeAmount: 1
+    startCount: 0
+    startLocked: 1
+    unlockLevel: 4
+    unlockAmount: 3
+  - type: 1
+    title: Hammer
+    description: Smash any ring you tap to break it!
+    icon: {fileID: 5001202982428314292, guid: d51243ed645c9ef489b7c21363f6217d, type: 3}
+    buyAmount: 3
+    price: 900
+    freeAmount: 1
+    startCount: 0
+    startLocked: 1
+    unlockLevel: 8
+    unlockAmount: 3

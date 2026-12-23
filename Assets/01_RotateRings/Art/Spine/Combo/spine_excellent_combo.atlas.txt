@@ -1,0 +1,7 @@
+spine_excellent_combo.png
+size:546,123
+filter:Linear,Linear
+pma:false
+scale:0.55
+Excellent！
+bounds:2,2,542,119

@@ -1,0 +1,6 @@
+spine_guidehand_drag.png
+size:256,512
+filter:Linear,Linear
+pma:false
+hand
+bounds:2,2,194,314

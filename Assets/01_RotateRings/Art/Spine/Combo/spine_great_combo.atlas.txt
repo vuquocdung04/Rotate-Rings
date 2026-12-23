@@ -1,0 +1,7 @@
+spine_great_combo.png
+size:358,118
+filter:Linear,Linear
+pma:false
+scale:0.55
+Great！
+bounds:2,2,354,114

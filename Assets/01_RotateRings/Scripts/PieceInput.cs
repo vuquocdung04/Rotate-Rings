@@ -13,6 +13,12 @@ namespace RotateRings
         [Tooltip("Touching within this many thicknesses of a body picks that piece over ring-interior hits.")]
         public float bodyPickScale = 1.5f;
 
+        /// <summary>While set (e.g. a booster is playing) no piece can be picked; a drag in progress is ended.</summary>
+        public static bool Locked;
+
+        /// <summary>Like Locked, but boosters don't wait on it (a tutorial holds the board while a booster is tried).</summary>
+        public static bool Blocked;
+
         Piece active;
         float lastAngle;
         Vector2 lastPoint;
@@ -22,8 +28,17 @@ namespace RotateRings
             if (cam == null) cam = Camera.main;
         }
 
+        void OnDestroy() => Locked = Blocked = false;
+
         void Update()
         {
+            if (Locked || Blocked)
+            {
+                if (active != null && !active.IsBroken) active.EndDrag();
+                active = null;
+                return;
+            }
+
             var pointer = Pointer.current;
             if (pointer == null || cam == null) return;
 
@@ -71,7 +86,10 @@ namespace RotateRings
             return Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
         }
 
-        Piece Pick(Vector2 wp)
+        Piece Pick(Vector2 wp) => PickAt(wp, bodyPickScale);
+
+        /// <summary>The piece a press at this world point would grab (also used by the hammer booster).</summary>
+        public static Piece PickAt(Vector2 wp, float bodyPickScale = 1.5f)
         {
             Piece best = null;
             float bestScore = float.MaxValue;

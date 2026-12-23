@@ -76,3 +76,10 @@ MonoBehaviour:
     closeOnBackdropClick: 0
     peekOnBackdropHold: 0
     peekFadeDuration: 0.15
+  - typeName: BuyBoosterBox
+    preload: 0
+    animDuration: 0.25
+    backdropAlpha: 0.97
+    closeOnBackdropClick: 1
+    peekOnBackdropHold: 0
+    peekFadeDuration: 0.15

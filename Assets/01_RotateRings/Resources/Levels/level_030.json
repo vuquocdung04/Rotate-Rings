@@ -1,0 +1,276 @@
+{
+    "version": 1,
+    "name": "level_030",
+    "pieces": [
+        {
+            "id": "p0",
+            "kind": 0,
+            "pos": {
+                "x": 0.0,
+                "y": 1.2599999904632568
+            },
+            "rot": 0.0,
+            "color": 2,
+            "finish": 0,
+            "radius": 2.700000047683716,
+            "gapAngle": 0.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p1",
+            "kind": 0,
+            "pos": {
+                "x": 4.849999904632568,
+                "y": 1.2599999904632568
+            },
+            "rot": 225.0,
+            "color": 0,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p2",
+            "kind": 0,
+            "pos": {
+                "x": 2.430000066757202,
+                "y": 5.460000038146973
+            },
+            "rot": 345.0,
+            "color": 1,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p3",
+            "kind": 0,
+            "pos": {
+                "x": -2.4200000762939453,
+                "y": 5.460000038146973
+            },
+            "rot": 30.0,
+            "color": 3,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p4",
+            "kind": 0,
+            "pos": {
+                "x": -4.849999904632568,
+                "y": 1.2599999904632568
+            },
+            "rot": 180.0,
+            "color": 4,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p5",
+            "kind": 0,
+            "pos": {
+                "x": -2.430000066757202,
+                "y": -2.940000057220459
+            },
+            "rot": 90.0,
+            "color": 9,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p6",
+            "kind": 0,
+            "pos": {
+                "x": 2.430000066757202,
+                "y": -2.940000057220459
+            },
+            "rot": 300.0,
+            "color": 5,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 90.0,
+            "gapCenter": 90.0,
+            "acorn": false,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p7",
+            "kind": 0,
+            "pos": {
+                "x": 5.829999923706055,
+                "y": 4.619999885559082
+            },
+            "rot": 285.0,
+            "color": 6,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 128.0,
+            "gapCenter": 90.0,
+            "acorn": true,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p8",
+            "kind": 0,
+            "pos": {
+                "x": -5.820000171661377,
+                "y": 4.619999885559082
+            },
+            "rot": 15.0,
+            "color": 7,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 128.0,
+            "gapCenter": 90.0,
+            "acorn": true,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        },
+        {
+            "id": "p9",
+            "kind": 0,
+            "pos": {
+                "x": 0.0,
+                "y": -5.460000038146973
+            },
+            "rot": 195.0,
+            "color": 8,
+            "finish": 0,
+            "radius": 1.350000023841858,
+            "gapAngle": 128.0,
+            "gapCenter": 90.0,
+            "acorn": true,
+            "points": [],
+            "cornerRadius": 0.4000000059604645
+        }
+    ],
+    "links": [
+        {
+            "parent": "p0",
+            "child": "p1",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p2",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p3",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p4",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p5",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p0",
+            "child": "p6",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p1",
+            "child": "p7",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p2",
+            "child": "p7",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p3",
+            "child": "p8",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p4",
+            "child": "p8",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p5",
+            "child": "p9",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        },
+        {
+            "parent": "p6",
+            "child": "p9",
+            "sleeveOffset": {
+                "x": 0.0,
+                "y": 0.029999999329447746
+            }
+        }
+    ],
+    "arms": [],
+    "clamps": []
+}

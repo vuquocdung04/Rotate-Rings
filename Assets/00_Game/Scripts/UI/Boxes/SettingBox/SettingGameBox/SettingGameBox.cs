@@ -5,7 +5,6 @@ using UnityEngine.UI;
 public class SettingGameBox : SettingBaseBox
 {
     public Button btnRestart;
-    public Button btnHome;
     public Button btnCheat;
 
     [Header("Language")]
@@ -16,10 +15,7 @@ public class SettingGameBox : SettingBaseBox
 
     protected override void OnInit()
     {
-        btnRestart.onClick.AddListener(() => ShowQuit(QuitAction.Restart));
-
-        if (btnHome != null)
-            btnHome.onClick.AddListener(() => ShowQuit(QuitAction.Leave));
+        btnRestart.onClick.AddListener(ShowQuit);
 
         if (btnCheat != null)
             btnCheat.onClick.AddListener(() => PopupManager.Show<CheatBox>().Forget());
@@ -36,8 +32,7 @@ public class SettingGameBox : SettingBaseBox
         RefreshLanguage();
     }
 
-    private static void ShowQuit(QuitAction action) =>
-        PopupManager.Show<QuitLevelBox>(box => box.Setup(action), cover: true).Forget();
+    private static void ShowQuit() => PopupManager.Show<QuitLevelBox>(cover: true).Forget();
 
     private void NextLanguage()
     {

@@ -35,7 +35,11 @@ namespace RotateRings
         [SerializeField] Ease flyEase = Ease.InOutQuad;
         [Tooltip("Sideways bend of the flight path, as a fraction of its length.")]
         [SerializeField] float arc = 0.35f;
-        [SerializeField] string sfxKey = AudioKeys.COINS;
+        [SerializeField] string sfxKey = AudioKeys.ACORN_COUNT_UP;
+
+        [Header("Landing")]
+        [Tooltip("Glow, ring and sparkles on the icon as each acorn lands.")]
+        [SerializeField] UILandingFX landingFx = new();
 
         [Header("Spin (tex_sequence_002)")]
         [Tooltip("Flipbook frames played in a loop while the acorn flies. Empty = the ring's still acorn sprite.")]
@@ -46,6 +50,9 @@ namespace RotateRings
         [Tooltip("Width / height the frames are drawn at. tex_sequence_002 is painted squashed for a square particle " +
                  "quad: drawn at its own 128x171 cell shape the acorn looks too thin.")]
         [SerializeField] float frameAspect = 1f;
+
+        /// <summary>Acorns in the air right now, over every bar: the win popup waits until they have all landed.</summary>
+        public static int Flying { get; private set; }
 
         RectTransform bar;
         float shownX, hiddenX;
@@ -64,14 +71,29 @@ namespace RotateRings
             bar.anchoredPosition = new Vector2(hiddenX, bar.anchoredPosition.y);
         }
 
+        LevelLoader loader;
+
         void OnEnable()
         {
             RingAcorn.Collected += OnCollected;
-            displayed = UseProfile.Acorn - inFlight; // acorns still in the air count once they land
+            // The bar counts this level's acorns only (the total lives in UseProfile.Acorn): back to 0 on every load.
+            loader = FindAnyObjectByType<LevelLoader>();
+            if (loader != null) loader.Loaded += OnLevelLoaded;
             txtCount.text = displayed.ToString();
         }
 
-        void OnDisable() => RingAcorn.Collected -= OnCollected;
+        void OnDisable()
+        {
+            RingAcorn.Collected -= OnCollected;
+            if (loader != null) loader.Loaded -= OnLevelLoaded;
+        }
+
+        void OnLevelLoaded(LevelLoader _)
+        {
+            inFlight = 0; // acorns of the previous level still in the air are killed with it
+            displayed = 0;
+            txtCount.text = "0";
+        }
 
         void OnDestroy() => slide?.Kill();
 
@@ -90,6 +112,8 @@ namespace RotateRings
             if (cam == null) return;
 
             inFlight++;
+            Flying++;
+            bool landed = false;
             SlideTo(shownX, slideInDuration, Ease.OutCubic);
 
             // Start where the acorn sat, at the size it had on screen.
@@ -138,8 +162,17 @@ namespace RotateRings
                 seq.OnUpdate(() => img.sprite = spinFrames[(int)((Time.time - spinStart) * spinFps) % spinFrames.Length]);
             }
             // The acorn is already saved (RingAcorn.Collect); the flight only drives the display.
-            seq.OnComplete(Land);
-            seq.OnKill(() => { if (go != null) Destroy(go); });
+            seq.OnComplete(() =>
+            {
+                landed = true;
+                Flying = Mathf.Max(0, Flying - 1);
+                Land();
+            });
+            seq.OnKill(() =>
+            {
+                if (!landed) Flying = Mathf.Max(0, Flying - 1); // cut short (level reloaded): don't hold the win up
+                if (go != null) Destroy(go);
+            });
         }
 
         void Land()
@@ -150,6 +183,7 @@ namespace RotateRings
             icon.DOKill(true);
             icon.localScale = Vector3.one;
             icon.DOPunchScale(Vector3.one * 0.3f, 0.35f, 6, 0.6f);
+            landingFx.Play(icon);
             if (AudioManager.Instance != null && !string.IsNullOrEmpty(sfxKey)) AudioManager.Instance.PlaySfx(sfxKey);
 
             if (inFlight == 0) SlideTo(hiddenX, slideOutDuration, Ease.InCubic, stayAfterLanding);

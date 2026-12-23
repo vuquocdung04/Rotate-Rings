@@ -58,6 +58,9 @@ namespace RotateRings.EditorTools
             var giftEvery = config.FindProperty("giftEveryLevels");
             giftEvery.intValue = Mathf.Max(1, EditorGUILayout.IntField(
                 new GUIContent("Gift Every (levels)", "Level complete popup: levels to clear for one gift."), giftEvery.intValue));
+            var hardEvery = config.FindProperty("hardEveryLevels");
+            hardEvery.intValue = Mathf.Max(0, EditorGUILayout.IntField(
+                new GUIContent("Hard Every (levels)", "Every Nth level is hard, alternating Hard / Very Hard. 0: none."), hardEvery.intValue));
 
             if (config.ApplyModifiedProperties()) AssetDatabase.SaveAssetIfDirty(GameConfigSO.Instance);
 
@@ -67,6 +70,98 @@ namespace RotateRings.EditorTools
             DrawStatus(current, json);
             DrawPlayButton(EditorApplication.isPlaying ? json : LevelLoader.FindLevel(GameConfigSO.Instance.LevelTest));
             DrawWinButton();
+
+            EditorGUILayout.Space(8f);
+            DrawBoosters();
+        }
+
+        // ---------- Boosters ----------
+
+        [System.NonSerialized] readonly System.Collections.Generic.Dictionary<BoosterType, int> pendingCount = new();
+        [System.NonSerialized] bool showBoosterSettings;
+
+        /// <summary>
+        /// The player's booster counts and locks (saved prefs, also in Play: the booster bar updates at once),
+        /// and the boosters' settings (buy popup texts, price, a new player's state).
+        /// </summary>
+        void DrawBoosters()
+        {
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                EditorGUILayout.LabelField("Boosters", EditorStyles.boldLabel);
+                foreach (var type in Boosters.All) DrawBoosterRow(type);
+
+                EditorGUILayout.Space(2f);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("Reset All to 0", GUILayout.Height(ButtonH)))
+                        foreach (var t in Boosters.All) SetCount(t, 0);
+                    if (GUILayout.Button("Unlock All", GUILayout.Height(ButtonH)))
+                        foreach (var t in Boosters.All) Boosters.SetLocked(t, false);
+                    if (GUILayout.Button("Lock All", GUILayout.Height(ButtonH)))
+                        foreach (var t in Boosters.All) Boosters.SetLocked(t, true);
+                }
+
+                // Plays a booster's unlock tutorial right now (Play only): locks it again, then showcase → fly → free use.
+                using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying))
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    foreach (var t in Boosters.All)
+                        if (GUILayout.Button(new GUIContent($"Test Unlock {t}", "Play mode: plays this booster's unlock tutorial now."),
+                                GUILayout.Height(ButtonH)))
+                        {
+                            var tut = FindFirstObjectByType<BoosterUnlockTutorial>();
+                            if (tut != null) tut.Play(t);
+                            else Debug.LogWarning("[GameConfig] No BoosterUnlockTutorial in the open scene.");
+                        }
+                }
+
+                showBoosterSettings = EditorGUILayout.Foldout(showBoosterSettings, "Settings (popup, price, new player)", true);
+                if (showBoosterSettings)
+                {
+                    config.Update();
+                    EditorGUILayout.PropertyField(config.FindProperty("boosters"), true);
+                    if (config.ApplyModifiedProperties()) AssetDatabase.SaveAssetIfDirty(GameConfigSO.Instance);
+                }
+            }
+        }
+
+        void DrawBoosterRow(BoosterType type)
+        {
+            int count = Boosters.GetCount(type);
+            bool locked = Boosters.IsLocked(type);
+            if (!pendingCount.TryGetValue(type, out int pending)) pending = count;
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                var setting = Boosters.Setting(type);
+                var icon = setting != null && setting.icon != null ? AssetPreview.GetAssetPreview(setting.icon) : null;
+                GUILayout.Label(new GUIContent(icon), GUILayout.Width(ButtonH), GUILayout.Height(ButtonH));
+                GUILayout.Label(new GUIContent($"{type}: {count}" + (locked ? "  (locked)" : ""), "Saved count of the player."),
+                    EditorStyles.boldLabel, GUILayout.Width(130f), GUILayout.Height(ButtonH));
+
+                if (GUILayout.Button("-", GUILayout.Width(StepW), GUILayout.Height(ButtonH))) pending = Mathf.Max(0, pending - 1);
+                pending = Mathf.Max(0, EditorGUILayout.IntField(pending, GUILayout.Width(44f), GUILayout.Height(ButtonH)));
+                if (GUILayout.Button("+", GUILayout.Width(StepW), GUILayout.Height(ButtonH))) pending++;
+                pendingCount[type] = pending;
+
+                if (GUILayout.Button(new GUIContent("Set", "Sets the count to the number on the left."), GUILayout.Height(ButtonH)))
+                    SetCount(type, pending);
+                if (GUILayout.Button(new GUIContent("Reset 0", "Sets the count to 0."), GUILayout.Height(ButtonH)))
+                    SetCount(type, 0);
+
+                var old = GUI.backgroundColor;
+                GUI.backgroundColor = locked ? new Color(1f, 0.6f, 0.55f) : new Color(0.65f, 0.95f, 0.6f);
+                if (GUILayout.Button(locked ? "Unlock" : "Lock", GUILayout.Width(64f), GUILayout.Height(ButtonH)))
+                    Boosters.SetLocked(type, !locked);
+                GUI.backgroundColor = old;
+            }
+        }
+
+        void SetCount(BoosterType type, int count)
+        {
+            Boosters.SetCount(type, count);
+            pendingCount[type] = count;
         }
 
         /// <summary>
@@ -92,13 +187,32 @@ namespace RotateRings.EditorTools
 
         static readonly int[] Multipliers = RankListBox.Multipliers;
         static readonly string[] MultiplierNames = System.Array.ConvertAll(Multipliers, m => "×" + m);
+        static readonly string[] MultiplierChoices = PrependAuto(MultiplierNames);
+
+        static string[] PrependAuto(string[] names)
+        {
+            var list = new System.Collections.Generic.List<string> { "Auto (levels cleared today)" };
+            list.AddRange(names);
+            return list.ToArray();
+        }
 
         /// <summary>Which rank list tab the acorn appears on, and what its count is multiplied by.</summary>
         static void DrawMultiplierField(SerializedProperty multiplier)
         {
-            int index = Mathf.Max(0, System.Array.IndexOf(Multipliers, multiplier.intValue));
-            index = EditorGUILayout.Popup(new GUIContent("Acorn Multiplier", "Rank list: tab the acorn appears on."), index, MultiplierNames);
-            multiplier.intValue = Multipliers[index];
+            // 0 = automatic; otherwise the forced tab.
+            int index = System.Array.IndexOf(Multipliers, multiplier.intValue) + 1;
+            index = EditorGUILayout.Popup(new GUIContent("Acorn Multiplier",
+                "Rank list: automatic (levels cleared today) or a forced tab."), Mathf.Max(0, index), MultiplierChoices);
+            multiplier.intValue = index == 0 ? 0 : Multipliers[index - 1];
+            if (multiplier.intValue == 0)
+                EditorGUILayout.LabelField(" ", $"Today: {RankProgress.ClearedToday} cleared → ×{RankProgress.Multiplier}" +
+                                                $" · Rank acorns: {RankProgress.Acorns}", EditorStyles.miniLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.PrefixLabel(" ");
+                if (GUILayout.Button(new GUIContent("Reset Rank (0 acorns)", "The rank list starts over: 0 acorns, nothing cleared today.")))
+                    RankProgress.Reset();
+            }
         }
 
         /// <returns>True if the level was changed.</returns>

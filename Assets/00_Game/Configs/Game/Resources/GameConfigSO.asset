@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameConfigSO
   targetFrameRate: 60
   testing: 1
-  levelTest: 1
+  levelTest: 10
   acornMultiplier: 0
   levelsForMultiplier: 0100000003000000060000000a0000000f000000
   giftEveryLevels: 6
@@ -26,10 +26,10 @@ MonoBehaviour:
     icon: {fileID: 4244532195509974397, guid: d51243ed645c9ef489b7c21363f6217d, type: 3}
     buyAmount: 3
     price: 600
-    freeAmount: 1
+    freeAmount: 3
     startCount: 0
     startLocked: 1
-    unlockLevel: 4
+    unlockLevel: 3
     unlockAmount: 3
   - type: 1
     title: Hammer
@@ -37,8 +37,8 @@ MonoBehaviour:
     icon: {fileID: 5001202982428314292, guid: d51243ed645c9ef489b7c21363f6217d, type: 3}
     buyAmount: 3
     price: 900
-    freeAmount: 1
+    freeAmount: 3
     startCount: 0
     startLocked: 1
-    unlockLevel: 8
+    unlockLevel: 7
     unlockAmount: 3

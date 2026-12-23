@@ -2587,6 +2587,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 727335920}
   m_CullTransparentMesh: 1
+--- !u!1 &731763803
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 731763804}
+  - component: {fileID: 731763805}
+  m_Layer: 5
+  m_Name: TapFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &731763804
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731763803}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1355098664}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &731763805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731763803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab8ca6695d61059448e689a24e4ea0bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RotateRings.TapFX
+  ring: {fileID: 21300000, guid: ae20489f1d443314a8ef59d435a3bb82, type: 3}
+  sparkle: {fileID: 21300000, guid: 7ab7d3fbd83b3da4f8598f9227b3139d, type: 3}
+  ringColor: {r: 1, g: 0.36, b: 0.55, a: 1}
+  ringSize: 130
+  ringLife: 0.35
+  sparkles: 6
+  sparkleColors:
+  - {r: 1, g: 0.36, b: 0.55, a: 1}
+  - {r: 0.2, g: 0.66, b: 1, a: 1}
+  - {r: 0.62, g: 0.36, b: 0.95, a: 1}
+  sparkleSize: {x: 28, y: 44}
+  sparkleDistance: {x: 50, y: 90}
+  sparkleLife: 0.45
 --- !u!1 &736402759
 GameObject:
   m_ObjectHideFlags: 0
@@ -2751,7 +2812,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 190069434, guid: 7a969c5be5b14e5ca3189cd1441cf58e, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 190069435, guid: 7a969c5be5b14e5ca3189cd1441cf58e, type: 3}
       propertyPath: m_Pivot.x
@@ -5558,6 +5619,7 @@ RectTransform:
   - {fileID: 950919778}
   - {fileID: 947915923}
   - {fileID: 1683513481}
+  - {fileID: 731763804}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -7860,7 +7922,8 @@ MonoBehaviour:
   sortingOrder: 1100
   appearDuration: 0.18
   flyDuration: 0.7
-  curve: 0.18
+  launchAngle: 35
+  launchReach: 0.5
   flameMaterial: {fileID: 2100000, guid: e653836c30661fe419b8992e230ca189, type: 2}
   smokeMaterial: {fileID: 2100000, guid: 0ef3c60c79cf6cb40a71f11bb27b3161, type: 2}
   sparkMaterial: {fileID: 2100000, guid: 604d9b8494e47e341b6b0e4173d1e62e, type: 2}

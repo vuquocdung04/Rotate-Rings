@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RewardCatalogSO
   m_EditorClassIdentifier: Assembly-CSharp::RewardCatalogSO
   rewards:
-  - icon: {fileID: -528663742, guid: 6e4dedd810d7b5d4c81a5732578de784, type: 3}
+  - icon: {fileID: 21300000, guid: 1857f0e204107ea4d84e65d594dbbc0c, type: 3}
     id: Coin
     category: 0
     displayStyle: 0

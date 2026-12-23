@@ -6,7 +6,7 @@ namespace RotateRings
 {
     /// <summary>
     /// Rocket booster: a tap on its button spends one right away. The rocket (spine_junei_rocket) rises from the
-    /// button, curves up into the lowest piece on the board and breaks it, whatever still holds it.
+    /// button the way its picture points, then curves into the lowest piece on the board and breaks it, whatever still holds it.
     /// Input is locked while it flies.
     /// </summary>
     public class RocketBooster : MonoBehaviour
@@ -24,8 +24,10 @@ namespace RotateRings
         [Header("Flight")]
         public float appearDuration = 0.18f;
         public float flyDuration = 0.7f;
-        [Tooltip("Sideways bow of the path, as a share of its length.")]
-        public float curve = 0.18f;
+        [Tooltip("Way the rocket points as it takes off, like its picture on the button: degrees from straight up, + = left.")]
+        public float launchAngle = 35f;
+        [Tooltip("How far it keeps to that way before turning to the target, as a share of the distance.")]
+        [Range(0.1f, 1f)] public float launchReach = 0.5f;
 
         [Header("FX")]
         public Material flameMaterial;   // additive glow
@@ -116,18 +118,16 @@ namespace RotateRings
             var flame = Trail(trail, flameMaterial, size, true);
             var smoke = Trail(trail, smokeMaterial, size, false);
 
-            // Quadratic Bezier: start straight up, bow to one side, come in at the hit point.
-            Vector2 mid = (from + hit) * 0.5f;
-            Vector2 dir = hit - from;
-            Vector2 side = new Vector2(-dir.y, dir.x).normalized * (dir.magnitude * curve * (from.x > hit.x ? -1f : 1f));
-            Vector2 ctrl = new Vector2(from.x, mid.y) + side * 0.5f;
-            tf.rotation = Quaternion.Euler(0f, 0f, Heading(Bezier(from, ctrl, hit, 0.02f) - from));
+            // Quadratic Bezier: take off the way the button's rocket points, then turn into the hit point wherever it is.
+            Vector2 launchDir = Quaternion.Euler(0f, 0f, launchAngle) * Vector3.up;
+            Vector2 start = from - launchDir * (0.25f * size); // pulls back a little before it goes
+            Vector2 ctrl = from + launchDir * ((hit - from).magnitude * launchReach);
+            tf.rotation = Quaternion.Euler(0f, 0f, launchAngle);
 
             BoosterFX.PlayClip(launchClip);
             var seq = DOTween.Sequence().SetLink(gameObject);
             seq.Append(tf.DOScale(size, appearDuration).SetEase(Ease.OutBack));
-            seq.Join(tf.DOMove(new Vector3(from.x, from.y - 0.25f * size, -2f), appearDuration).SetEase(Ease.OutQuad));
-            Vector2 start = tf.position;
+            seq.Join(tf.DOMove(new Vector3(start.x, start.y, -2f), appearDuration).SetEase(Ease.OutQuad));
             seq.Append(DOVirtual.Float(0f, 1f, flyDuration, t =>
             {
                 Vector2 p = Bezier(start, ctrl, hit, t);

@@ -7,6 +7,8 @@ using UnityEngine.UI;
 
 public class WinBox : BaseBox
 {
+    public override bool ShowsTopBar => false;
+
     [Serializable]
     private class Row
     {

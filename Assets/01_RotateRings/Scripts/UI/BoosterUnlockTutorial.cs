@@ -109,6 +109,10 @@ namespace RotateRings
             Abort();
             int level = l.LoadedLevel;
             if (level <= 0) return;
+            // Below its unlock level a booster is always locked, whatever the save says (e.g. going back to level 1 to test).
+            foreach (var t in Boosters.All)
+                if (Boosters.Setting(t) is { } b && level < b.unlockLevel && !Boosters.IsLocked(t)) Boosters.SetLocked(t, true);
+
             foreach (var t in Boosters.All)
             {
                 var s = Boosters.Setting(t);
@@ -337,7 +341,7 @@ namespace RotateRings
             }
             while (landed < n) yield return null;
             Destroy(trailLayer.gameObject, trailLife + 0.1f);
-            iconRt.gameObject.SetActive(true);
+            // The big icon stays hidden (the showcase is still up for a moment); Pop or Abort turns it back on.
             yield return new WaitForSeconds(0.3f);
         }
 

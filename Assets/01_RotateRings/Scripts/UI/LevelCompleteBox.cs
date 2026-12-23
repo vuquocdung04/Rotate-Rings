@@ -1,3 +1,4 @@
+using RotateRings;
 using System;
 using System.Threading;
 using DG.Tweening;
@@ -13,6 +14,8 @@ using UnityEngine.UI;
 /// </summary>
 public class LevelCompleteBox : BaseBox, IPopupScale
 {
+    public override bool ShowsTopBar => false;
+
     [SerializeField] RectTransform rays;
     [Tooltip("spine_jieusuan_songshu_01: plays Open once, then loops Idle.")]
     [SerializeField] SkeletonGraphic squirrel;
@@ -66,7 +69,10 @@ public class LevelCompleteBox : BaseBox, IPopupScale
     [SerializeField] TMP_Text txtRewardAmount;
     [SerializeField] Button btnClaimDouble;
     [SerializeField] Button btnClaim;
-    [Tooltip("RewardKeys id granted on Claim (x2 on Claim x2).")]
+    [Tooltip("Boosters in the gift (x2 on Claim x2): one kind, picked at random among those the player has unlocked. " +
+             "0 = no boosters, the gift is Reward Id below.")]
+    [Min(0)] [SerializeField] int giftBoosterAmount = 1;
+    [Tooltip("RewardKeys id granted when there is no booster to give (none unlocked yet, or the amount above is 0).")]
     [SerializeField] string rewardId = RewardKeys.Coin;
     [SerializeField] int rewardAmount = 50;
     [Tooltip("Leave empty to use the reward catalog's icon.")]
@@ -103,6 +109,7 @@ public class LevelCompleteBox : BaseBox, IPopupScale
     public Action OnNext;
 
     int score, giftDone, giftTotal;
+    BoosterType? giftBooster; // what the open gift holds; null = rewardId
     Vector2 giftHome, titleHome, iconHome;
     Transform iconParent;
     int iconSibling;
@@ -165,8 +172,8 @@ public class LevelCompleteBox : BaseBox, IPopupScale
         seq.Insert(0.9f, btnNext.transform.DOScale(1f, 0.3f).SetEase(Ease.OutBack));
         seq.InsertCallback(1.2f, () =>
         {
-            btnNext.interactable = true;
-            if (!GiftReady) Cheer(); // with a gift, the squirrel cheers once its reward lands in the button
+            // With a gift, Next stays off (and the squirrel waits) until its reward is claimed: see FinishGift.
+            if (!GiftReady) EnableNext();
         });
 
         // Gift bar: this level's segment fills, then the count (or the gift) updates.
@@ -226,9 +233,12 @@ public class LevelCompleteBox : BaseBox, IPopupScale
     void DropGift()
     {
         giftIcon.DOPunchScale(Vector3.one * 0.3f, 0.35f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
-        if (giftLayer == null || giftSpine == null || rewardGroup == null) return;
+        if (giftLayer == null || giftSpine == null || rewardGroup == null)
+        {
+            EnableNext(); // no gift to open: don't leave the player stuck
+            return;
+        }
 
-        btnNext.interactable = false;
         giftLayer.gameObject.SetActive(true);
         giftLayer.alpha = 1f;
         giftLayer.blocksRaycasts = true;
@@ -284,8 +294,10 @@ public class LevelCompleteBox : BaseBox, IPopupScale
 
     void ResetReward()
     {
-        var manager = RewardManager.Instance;
-        Sprite icon = rewardIconOverride != null ? rewardIconOverride : manager != null ? manager.GetIcon(rewardId) : null;
+        giftBooster = PickGiftBooster();
+        Sprite icon = giftBooster is { } b ? Boosters.Setting(b)?.icon
+            : rewardIconOverride != null ? rewardIconOverride
+            : RewardManager.Instance != null ? RewardManager.Instance.GetIcon(rewardId) : null;
         if (icon != null) rewardIcon.sprite = icon;
         rewardIcon.preserveAspect = true;
         // A claim jumped it out to the Next button: back in the reward group.
@@ -299,13 +311,30 @@ public class LevelCompleteBox : BaseBox, IPopupScale
         iconRect.anchoredPosition = iconHome;
         iconRect.localScale = Vector3.one;
         rewardIcon.gameObject.SetActive(true);
-        txtRewardAmount.text = manager != null ? manager.Format(rewardId, rewardAmount) : rewardAmount.ToString();
+        txtRewardAmount.text = GiftAmountText(1);
 
         rewardGroup.DOKill();
         rewardGroup.alpha = 0f;
         rewardGroup.interactable = false;
         rewardGroup.gameObject.SetActive(false);
         if (rewardRays != null) rewardRays.DOKill();
+    }
+
+    BoosterType? PickGiftBooster()
+    {
+        if (giftBoosterAmount <= 0) return null;
+        var unlocked = new System.Collections.Generic.List<BoosterType>();
+        foreach (var t in Boosters.All)
+            if (Boosters.Setting(t) != null && !Boosters.IsLocked(t)) unlocked.Add(t);
+        if (unlocked.Count == 0) return null;
+        return unlocked[UnityEngine.Random.Range(0, unlocked.Count)];
+    }
+
+    string GiftAmountText(int times)
+    {
+        if (giftBooster != null) return $"×{giftBoosterAmount * times}";
+        var manager = RewardManager.Instance;
+        return manager != null ? manager.Format(rewardId, rewardAmount * times) : (rewardAmount * times).ToString();
     }
 
     /// <summary>Adds the reward's entrance to giftSeq from time t.</summary>
@@ -370,12 +399,14 @@ public class LevelCompleteBox : BaseBox, IPopupScale
     void FinishGift(int times)
     {
         var manager = RewardManager.Instance;
-        if (manager != null && !string.IsNullOrEmpty(rewardId)) manager.Grant(rewardId, rewardAmount * times);
+        if (giftBooster is { } booster) Boosters.Add(booster, giftBoosterAmount * times); // saved with the player's boosters
+        else if (manager != null && !string.IsNullOrEmpty(rewardId)) manager.Grant(rewardId, rewardAmount * times);
         else Debug.LogWarning($"[LevelCompleteBox] Gift not granted: no RewardManager or reward id ({rewardId} x{rewardAmount * times}).");
 
         if (times > 1)
         {
             AudioManager.Sfx(soundClaimDouble);
+            txtRewardAmount.text = GiftAmountText(times);
             txtRewardAmount.transform.DOPunchScale(Vector3.one * 0.4f, 0.3f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
         }
         giftSeq?.Kill();
@@ -421,6 +452,12 @@ public class LevelCompleteBox : BaseBox, IPopupScale
         state.SetAnimation(0, openAnimation, false);
         state.AddAnimation(0, idleAnimation, true, 0f);
         squirrel.Update(0f);
+    }
+
+    void EnableNext()
+    {
+        btnNext.interactable = true;
+        Cheer();
     }
 
     /// <summary>The Next button lights up: the squirrel switches to its cheering loop.</summary>

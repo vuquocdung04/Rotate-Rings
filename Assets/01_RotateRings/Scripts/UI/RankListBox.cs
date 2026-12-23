@@ -14,6 +14,8 @@ using Random = UnityEngine.Random;
 /// </summary>
 public class RankListBox : BaseBox, IPopupScale
 {
+    public override bool ShowsTopBar => false;
+
     [Header("Refs")]
     [SerializeField] RectTransform viewport;
     [SerializeField] RectTransform content;
@@ -63,7 +65,7 @@ public class RankListBox : BaseBox, IPopupScale
     [SerializeField] float tabSlideDelay = 0.7f;
     [Tooltip("Glide time per tab passed (the whole glide is at least 0.35 s).")]
     [SerializeField] float tabStepDuration = 0.22f;
-    [SerializeField] float tabSlideHold = 0.15f;
+    [SerializeField] float tabSlideHold = 0.05f;
 
     [Header("Acorn shower")]
     [Tooltip("The gain flies as at most this many acorns, each worth an even share of it.")]
@@ -111,16 +113,16 @@ public class RankListBox : BaseBox, IPopupScale
     [SerializeField] float rowStep = 132f;
 
     [Header("Timeline")]
-    [SerializeField] float acornPopDelay = 0.3f;
+    [SerializeField] float acornPopDelay = 0.05f;
     [Tooltip("+0 counting up to the base gain, the acorn still.")]
-    [SerializeField] float gainCountDuration = 0.4f;
+    [SerializeField] float gainCountDuration = 0.25f;
     [Tooltip("Pause after each count.")]
-    [SerializeField] float gainHold = 0.2f;
+    [SerializeField] float gainHold = 0.08f;
     [Tooltip("Base gain counting up to base × multiplier (skipped at ×1).")]
-    [SerializeField] float multiplyDuration = 0.35f;
+    [SerializeField] float multiplyDuration = 0.25f;
     [Tooltip("Then the acorn grows a little, starts spinning and flies.")]
     [SerializeField] float growScale = 1.2f;
-    [SerializeField] float growDuration = 0.25f;
+    [SerializeField] float growDuration = 0.15f;
     [Tooltip("Flight speed in canvas units per second: the time follows the distance from the tab to the player's acorn " +
              "(a near player row is reached fast), kept between Fly Min and Fly Max Duration.")]
     [SerializeField] float flySpeed = 1800f;
@@ -477,12 +479,12 @@ public class RankListBox : BaseBox, IPopupScale
         // 1. A still acorn pops into the selected tab, +0 above it.
         t += acornPopDelay;
         seq.InsertCallback(t, () => { if (tabLabel != null) tabLabel.SetActive(false); });
-        seq.Insert(t, tabAcorn.DOScale(1f, 0.3f).SetEase(Ease.OutBack));
-        seq.Insert(t + 0.1f, txtGain.transform.DOScale(1f, 0.3f).SetEase(Ease.OutBack));
-        seq.Insert(t + 0.1f, txtGain.DOFade(1f, 0.15f));
+        seq.Insert(t, tabAcorn.DOScale(1f, 0.2f).SetEase(Ease.OutBack));
+        seq.Insert(t + 0.05f, txtGain.transform.DOScale(1f, 0.2f).SetEase(Ease.OutBack));
+        seq.Insert(t + 0.05f, txtGain.DOFade(1f, 0.1f));
 
         // 2. +N counts up to the base gain, then (above ×1) to base × multiplier.
-        t += 0.4f;
+        t += 0.2f;
         seq.InsertCallback(t, () => AudioManager.Sfx(soundCount));
         seq.Insert(t, CountGain(0, gainBase, gainCountDuration));
         t += gainCountDuration + gainHold;
@@ -490,7 +492,7 @@ public class RankListBox : BaseBox, IPopupScale
         {
             seq.Insert(t, CountGain(gainBase, gainBase * multiplier, multiplyDuration));
             seq.Insert(t + multiplyDuration, txtGain.transform.DOPunchScale(Vector3.one * 0.3f, 0.3f, 6, 0.6f));
-            t += multiplyDuration + 0.3f + gainHold;
+            t += multiplyDuration + 0.15f + gainHold;
         }
 
         // 3. The acorn grows a little and starts spinning; then up to maxFlyingAcorns leave the tab one after

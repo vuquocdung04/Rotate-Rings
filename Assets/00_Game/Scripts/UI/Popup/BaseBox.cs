@@ -25,6 +25,9 @@ public abstract class BaseBox : MonoBehaviour
 
     internal float BackdropAlpha => Setting.backdropAlpha * _peekFactor;
 
+    /// <summary>False: the coin/heart top bar stays hidden while this popup is on top.</summary>
+    public virtual bool ShowsTopBar => true;
+
     protected virtual void Init() { }
     protected virtual void InitState() { }
 
@@ -78,7 +81,7 @@ public abstract class BaseBox : MonoBehaviour
         if (!_postedOpen)
         {
             _postedOpen = true;
-            PostEventSafe(EventID.POPUP_OPENED);
+            PostEventSafe(EventID.POPUP_OPENED, this);
         }
 
         RunShow(anim, instant).Forget();
@@ -89,7 +92,7 @@ public abstract class BaseBox : MonoBehaviour
         if (_postedOpen)
         {
             _postedOpen = false;
-            PostEventSafe(EventID.POPUP_CLOSED);
+            PostEventSafe(EventID.POPUP_CLOSED, this);
         }
 
         CancelPeek();
@@ -225,12 +228,12 @@ public abstract class BaseBox : MonoBehaviour
         _animCts = null;
     }
 
-    protected void PostEventSafe(EventID id)
+    protected void PostEventSafe(EventID id, object param = null)
     {
         if (!EventDispatcher.EventDispatcher.HasInstance()) return;
         if (!EventDispatcher.EventDispatcher.Instance.HasListener(id)) return;
 
-        this.PostEvent(id);
+        this.PostEvent(id, param);
     }
 
 }

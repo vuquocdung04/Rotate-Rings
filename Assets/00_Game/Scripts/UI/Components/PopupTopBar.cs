@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using EventDispatcher;
 using UnityEngine;
@@ -9,7 +10,7 @@ public class PopupTopBar : MonoBehaviour
     [SerializeField] private bool bringToFront = true;
 
     private CanvasGroup group;
-    private int openCount;
+    private readonly List<BaseBox> open = new();
 
     private void Awake()
     {
@@ -30,22 +31,24 @@ public class PopupTopBar : MonoBehaviour
         group.DOKill();
     }
 
-    private void OnPopupOpened(object _)
+    private void OnPopupOpened(object popup)
     {
-        openCount++;
+        open.Add(popup as BaseBox);
         if (bringToFront) transform.SetAsLastSibling();
         Refresh();
     }
 
-    private void OnPopupClosed(object _)
+    private void OnPopupClosed(object popup)
     {
-        openCount = Mathf.Max(0, openCount - 1);
+        open.Remove(popup as BaseBox);
         Refresh();
     }
 
     private void Refresh()
     {
-        bool visible = openCount > 0;
+        // The popup on top decides (rank list and win screens keep the bar hidden).
+        open.RemoveAll(box => box == null);
+        bool visible = open.Count > 0 && open[^1].ShowsTopBar;
 
         group.DOKill();
         group.SetCanvasState(visible);

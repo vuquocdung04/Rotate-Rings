@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Buy popup for one booster: ribbon with its name, the big icon over turning light rays, "×N", a description,
-/// a free button (one booster, e.g. for a rewarded video) and a buy button priced in coins.
+/// a free button (e.g. for a rewarded video) and a buy button priced in coins.
 /// Texts, icon and price come from GameConfigSO's booster settings. Open it with Setup(type) then Show.
 /// </summary>
 public class BuyBoosterBox : BaseBox, IPopupScale
@@ -56,7 +56,8 @@ public class BuyBoosterBox : BaseBox, IPopupScale
             txtAmount.text = $"×{setting.buyAmount}";
             txtDescription.text = setting.description;
             txtPrice.text = NumberFormatter.Format(setting.price);
-            if (txtFree != null) txtFree.text = setting.freeAmount > 1 ? $"Free ×{setting.freeAmount}" : "Free";
+            if (txtFree != null) txtFree.text = setting.freeAmount == setting.buyAmount || setting.freeAmount <= 1
+                ? "Free" : $"Free ×{setting.freeAmount}"; // same amount: the ×N by the icon says it already
         }
         SetButtons(true);
 

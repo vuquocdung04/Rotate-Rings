@@ -2349,7 +2349,7 @@ MonoBehaviour:
   frameAspect: 1
   tabSlideDelay: 0.7
   tabStepDuration: 0.22
-  tabSlideHold: 0.15
+  tabSlideHold: 0.05
   maxFlyingAcorns: 5
   flyStagger: 0.1
   flySpread: 0.3
@@ -2397,12 +2397,12 @@ MonoBehaviour:
   acornStep: 3
   botSeed: 20261223
   rowStep: 170
-  acornPopDelay: 0.3
-  gainCountDuration: 0.4
-  gainHold: 0.2
-  multiplyDuration: 0.35
+  acornPopDelay: 0.05
+  gainCountDuration: 0.25
+  gainHold: 0.08
+  multiplyDuration: 0.25
   growScale: 1.2
-  growDuration: 0.35
+  growDuration: 0.15
   flyDuration: 0.9
   flyEase: 4
   flyArc: 0.25

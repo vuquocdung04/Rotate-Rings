@@ -17,7 +17,7 @@
             "gapCenter": 90.0,
             "points": [],
             "cornerRadius": 0.4,
-            "acorn": true
+            "acorn": false
         },
         {
             "id": "p1",
@@ -34,7 +34,7 @@
             "gapCenter": 90.0,
             "points": [],
             "cornerRadius": 0.4,
-            "acorn": true
+            "acorn": false
         },
         {
             "id": "p2",

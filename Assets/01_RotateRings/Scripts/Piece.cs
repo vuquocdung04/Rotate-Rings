@@ -34,6 +34,9 @@ namespace RotateRings
         public Color color = Color.white;
         [Tooltip("Set through PieceStyle.ApplyFinish (material + link sprites); stored here for saving.")]
         public Finish finish;
+        [Tooltip("Color of the chunks when it breaks; clear = the piece color. Set by finishes that don't show the piece color.")]
+        [HideInInspector] public Color fxColor = Color.clear;
+        public Color BreakColor => fxColor.a > 0f ? fxColor : color;
 
         [Header("Rendering")]
         public Material bodyMaterial;
@@ -64,6 +67,8 @@ namespace RotateRings
         public Material sparkMaterial;
         public float sparkCooldown = 0.25f;
         public Material breakMaterial;
+        [Tooltip("Chunks of the body in this finish (set through PieceStyle.ApplyFinish). Empty = breakMaterial.")]
+        public Material chunkMaterial;
 
         [Header("Audio")]
         [Tooltip("Movement per ratchet click (degrees / units). Clips/volume/pitch live in AudioCatalogSO (RingRatchet).")]

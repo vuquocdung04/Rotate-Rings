@@ -34,7 +34,7 @@ namespace RotateRings.EditorTools
 
         struct Mats
         {
-            public Material Ring, Wood, Marble, Shadow, Break, Link, Outline, Spark, Clamp;
+            public Material Ring, Wood, Marble, Polkadot, Stripe, Jade, Metal, Gold, LinkPattern, LinkColor, Shadow, Break, Link, Outline, Spark, Clamp;
         }
 
         /// <summary>Creates or refreshes every asset, then re-applies them to the pieces in the open scene.</summary>
@@ -65,8 +65,14 @@ namespace RotateRings.EditorTools
             style.finishes = new System.Collections.Generic.List<PieceStyle.FinishLook>
             {
                 new() { finish = Finish.Plastic, body = mats.Ring, linkSprite = Load<Sprite>(BlockPlastic), styleRow = style.styleRow },
-                new() { finish = Finish.Wood, body = mats.Wood, linkSprite = Load<Sprite>(BlockWood), styleRow = 0 },
-                new() { finish = Finish.Marble, body = mats.Marble, linkSprite = Load<Sprite>(BlockMarble), styleRow = 0 },
+                new() { finish = Finish.Wood, body = mats.Wood, linkSprite = Load<Sprite>(BlockWood), styleRow = 0, chunks = Chunks("Wood") },
+                new() { finish = Finish.Marble, body = mats.Marble, linkSprite = Load<Sprite>(BlockMarble), styleRow = 0, chunks = Chunks("Marble") },
+                Pattern(Finish.Polkadot, mats.Polkadot, mats),
+                Pattern(Finish.Stripe, mats.Stripe, mats),
+                Pattern(Finish.Jade, mats.Jade, mats),
+                Pattern(Finish.Metal, mats.Metal, mats),
+                Pattern(Finish.Gold, mats.Gold, mats),
+                CatTails(mats),
             };
             EditorUtility.SetDirty(style);
 
@@ -81,6 +87,29 @@ namespace RotateRings.EditorTools
 
             RefreshScene(style);
             Debug.Log($"[RotateRings] Assets rebuilt. Style: {StylePath}  Library: {LibraryPath}");
+        }
+
+        static PieceStyle.FinishLook Pattern(Finish finish, Material body, Mats mats) =>
+            new() { finish = finish, body = body, link = mats.LinkPattern, linkSprite = Load<Sprite>($"LinkBlock_{finish}.png"),
+                chunks = Chunks(finish == Finish.Gold ? "Metal" : finish.ToString()) };
+
+        static Material Chunks(string name) => AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/RingBreak_{name}.mat");
+
+        /// <summary>Fur keeps its own colors: each palette color stands for one of the tails.</summary>
+        static PieceStyle.FinishLook CatTails(Mats mats)
+        {
+            var look = new PieceStyle.FinishLook { finish = Finish.CatTail, link = mats.LinkColor };
+            foreach (string cat in CatOfColor)
+                look.variants.Add(new PieceStyle.ColorVariant
+                {
+                    body = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/RingCat_{cat}.mat"),
+                    linkSprite = Load<Sprite>($"LinkBlock_Cat{cat}.png"),
+                    chunks = Chunks("Cat" + cat),
+                    breakColor = AverageColor($"RingCatTail_{cat}.png", BlockRect),
+                });
+            look.body = look.variants[0].body;
+            look.linkSprite = look.variants[0].linkSprite;
+            return look;
         }
 
         /// <summary>Re-applies materials, finishes and link looks to everything in the open scene (colors kept).</summary>
@@ -132,6 +161,26 @@ namespace RotateRings.EditorTools
                 m.SetFloat("_MidGray", MatchedMidGray(MarbleAtlas));
                 m.SetFloat("_Specular", 0f);
             });
+            mats.Polkadot = CreatePattern("RingPolkadot", PolkadotAtlas);
+            mats.Stripe = CreatePattern("RingStripe", StripeAtlas);
+            mats.Jade = CreatePattern("RingJade", JadeAtlas, 0.9f);
+            mats.Metal = CreatePattern("RingMetal", MetalAtlas);
+            // Gold: flat face with a rim that catches the light.
+            mats.Gold = CreatePattern("RingGold", GoldAtlas);
+            mats.Gold.SetTexture("_NormalMap", Load<Texture2D>(GoldNormal));
+            mats.Gold.SetTextureScale("_NormalMap", ExtraTiling);
+            mats.Gold.SetTextureOffset("_NormalMap", ExtraOffset);
+            mats.Gold.SetFloat("_Specular", 0.55f);
+            mats.Gold.SetFloat("_Gloss", 70f);
+            EditorUtility.SetDirty(mats.Gold);
+            // Cat tails: the texture's own colors.
+            foreach (string cat in Cats)
+                CreateMaterial("RingCat_" + cat, "RotateRings/Ring", m =>
+                {
+                    SetExtraAtlas(m, $"RingCatTail_{cat}.png");
+                    m.SetFloat("_TextureColor", 1f);
+                    m.SetFloat("_Specular", 0f);
+                });
             // Soft shadow from the distance field (same capsule layout as every RingExtra atlas).
             mats.Shadow = CreateMaterial("RingShadow", "RotateRings/RingShadow", m =>
             {
@@ -150,8 +199,36 @@ namespace RotateRings.EditorTools
                 m.SetFloat("_Specular", 0f);
                 m.SetFloat("_AlphaClip", 0.3f);
             });
+            // Chunks that follow the finish: rocks printed with its pattern, metal shards (Metal and Gold), fur balls.
+            foreach (string name in ChunkSheets)
+                CreateMaterial("RingBreak_" + name, "RotateRings/Ring", m =>
+                {
+                    m.SetTexture("_MainTex", Load<Texture2D>($"RingBreak_{name}.png"));
+                    m.SetFloat("_MidGray", 0.6f * LinearMean($"RingBreak_{name}.png", ChunkRect) / LinearMean("tex_sequence_011.png", ChunkRect));
+                    m.SetFloat("_ShadeStrength", 1f);
+                    m.SetFloat("_Specular", 0f);
+                    m.SetFloat("_AlphaClip", 0.3f);
+                });
+            foreach (string cat in Cats)
+                CreateMaterial("RingBreak_Cat" + cat, "RotateRings/Ring", m =>
+                {
+                    m.SetTexture("_MainTex", Load<Texture2D>($"RingBreak_Cat{cat}.png"));
+                    m.SetFloat("_TextureColor", 1f);
+                    m.SetFloat("_Specular", 0f);
+                });
             // SpriteRenderer feeds _MainTex; PieceLink sets _Color.
             mats.Link = CreateMaterial("RingLink", "RotateRings/Ring", m => m.SetFloat("_Specular", 0f));
+            // Links of the patterned finishes: full contrast like their bodies.
+            mats.LinkPattern = CreateMaterial("RingLinkPattern", "RotateRings/Ring", m =>
+            {
+                m.SetFloat("_Specular", 0f);
+                m.SetFloat("_ShadeStrength", 1f);
+            });
+            mats.LinkColor = CreateMaterial("RingLinkColor", "RotateRings/Ring", m =>
+            {
+                m.SetFloat("_Specular", 0f);
+                m.SetFloat("_TextureColor", 1f);
+            });
             // Flat color: no shading, no highlight.
             mats.Outline = CreateMaterial("RingOutline", "RotateRings/Ring", m =>
             {
@@ -174,6 +251,26 @@ namespace RotateRings.EditorTools
         const string ExtraAtlas = "RingExtra.png";
         const string WoodAtlas = "RingWoodExtra.png";
         const string MarbleAtlas = "RingMarbleExtra.png";
+        const string PolkadotAtlas = "RingPolkadotExtra.png";
+        const string StripeAtlas = "RingStripeExtra.png";
+        const string JadeAtlas = "RingJadeExtra.png";
+        const string MetalAtlas = "RingMetalExtra.png";
+        const string GoldAtlas = "RingGoldExtra.png";
+        const string GoldNormal = "RingGoldExtra_N.png";
+        /// <summary>Grey atlases of the patterned finishes: "Polkadot" -> LinkBlock_Polkadot.png.</summary>
+        static readonly (Finish finish, string atlas)[] Patterns =
+        {
+            (Finish.Polkadot, PolkadotAtlas), (Finish.Stripe, StripeAtlas), (Finish.Jade, JadeAtlas),
+            (Finish.Metal, MetalAtlas), (Finish.Gold, GoldAtlas),
+        };
+        static readonly string[] Cats = { "Black", "Blue", "Colorful", "Gray", "Orange", "RedBrown", "Yellow" };
+        static readonly RectInt ChunkRect = new(0, 0, 256, 256); // whole sheet, to match its brightness to the plain rocks
+        static readonly string[] ChunkSheets = { "Wood", "Marble", "Polkadot", "Stripe", "Jade", "Metal" };
+        /// <summary>Tail for each palette color, in DefaultPalette order.</summary>
+        static readonly string[] CatOfColor =
+        {
+            "Blue", "Orange", "Black", "RedBrown", "Gray", "Colorful", "Blue", "Yellow", "RedBrown", "Colorful",
+        };
         const string ExtraNormal = "RingExtra_N.png";
         const string ExtraSdf = "RingExtra_SDF.png";
         static readonly Vector2 ExtraTiling = new(0.5f, 2f);
@@ -196,6 +293,17 @@ namespace RotateRings.EditorTools
         {
             foreach (var atlas in new[] { ExtraAtlas, WoodAtlas, MarbleAtlas })
                 Import(atlas, ti => { ti.textureType = TextureImporterType.Default; ti.mipmapEnabled = true; ti.alphaIsTransparency = true; });
+            var added = new System.Collections.Generic.List<string>();
+            foreach (var p in Patterns) added.Add(p.atlas);
+            foreach (string cat in Cats)
+            {
+                added.Add($"RingCatTail_{cat}.png");
+                added.Add($"RingBreak_Cat{cat}.png");
+            }
+            foreach (string name in ChunkSheets) added.Add($"RingBreak_{name}.png");
+            foreach (string atlas in added)
+                Import(atlas, ti => { ti.textureType = TextureImporterType.Default; ti.mipmapEnabled = true; ti.alphaIsTransparency = true; });
+            Import(GoldNormal, ti => { ti.textureType = TextureImporterType.NormalMap; ti.mipmapEnabled = true; });
             Import(ExtraNormal, ti => { ti.textureType = TextureImporterType.NormalMap; ti.mipmapEnabled = true; });
             Import(ExtraSdf, ti =>
             {
@@ -212,6 +320,16 @@ namespace RotateRings.EditorTools
             CropAtlas(ExtraAtlas, BlockRect, BlockPlastic, reference);
             CropAtlas(WoodAtlas, BlockRect, BlockWood, reference);
             CropAtlas(MarbleAtlas, BlockRect, BlockMarble, reference);
+            foreach (var p in Patterns)
+            {
+                CropAtlas(p.atlas, BlockRect, $"LinkBlock_{p.finish}.png", reference);
+                ImportSprite($"LinkBlock_{p.finish}.png", new Vector4(BlockEndBorder, 0f, BlockEndBorder, 0f));
+            }
+            foreach (string cat in Cats)
+            {
+                CropAtlas($"RingCatTail_{cat}.png", BlockRect, $"LinkBlock_Cat{cat}.png"); // own colors: no brightness match
+                ImportSprite($"LinkBlock_Cat{cat}.png", new Vector4(BlockEndBorder, 0f, BlockEndBorder, 0f));
+            }
             CropAtlas(ExtraAtlas, ClipRect, ClipFile);
             foreach (var block in new[] { BlockPlastic, BlockWood, BlockMarble })
                 ImportSprite(block, new Vector4(BlockEndBorder, 0f, BlockEndBorder, 0f));
@@ -245,6 +363,22 @@ namespace RotateRings.EditorTools
                 n++;
             }
             return n > 0 ? (float)(sum / n) : 0.5f;
+        }
+
+        static Color AverageColor(string atlas, RectInt rect)
+        {
+            var sum = Color.clear;
+            int n = 0;
+            foreach (var c in ReadPixels(atlas, rect))
+            {
+                if (c.a < 0.8f) continue;
+                sum += c;
+                n++;
+            }
+            if (n == 0) return Color.white;
+            sum /= n;
+            sum.a = 1f;
+            return sum;
         }
 
         static Color[] ReadPixels(string atlas, RectInt rect)
@@ -342,6 +476,16 @@ namespace RotateRings.EditorTools
             AssetDatabase.SaveAssets();
             return mat;
         }
+
+        /// <summary>Grey pattern (dots, stripes...) tinted with the piece color, at full contrast.</summary>
+        static Material CreatePattern(string name, string atlas, float shade = 1f) =>
+            CreateMaterial(name, "RotateRings/Ring", m =>
+            {
+                SetExtraAtlas(m, atlas);
+                m.SetFloat("_MidGray", MatchedMidGray(atlas));
+                m.SetFloat("_ShadeStrength", shade);
+                m.SetFloat("_Specular", 0f);
+            });
 
         static void SetExtraAtlas(Material m, string atlas)
         {

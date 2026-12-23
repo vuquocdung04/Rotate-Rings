@@ -72,7 +72,128 @@ namespace RotateRings.EditorTools
             DrawWinButton();
 
             EditorGUILayout.Space(8f);
+            DrawRingTexture();
+
+            EditorGUILayout.Space(8f);
             DrawBoosters();
+        }
+
+        // ---------- Ring texture ----------
+
+        const int PerLevel = -1, NoPick = -2;
+        const float ThumbW = 112f, ThumbH = 16f, CellH = 44f;
+
+        [System.NonSerialized] int pickedTexture = NoPick;
+        static readonly System.Collections.Generic.Dictionary<Finish, Texture2D> thumbs = new();
+        [System.NonSerialized] PieceStyle style;
+
+        /// <summary>
+        /// Texture of every ring in the game (GameConfigSO.RingTexture, also used by builds): click one, then Apply.
+        /// In Play the level on screen is redrawn at once.
+        /// </summary>
+        void DrawRingTexture()
+        {
+            if (style == null) style = AssetDatabase.LoadAssetAtPath<PieceStyle>(RingAssetSetup.StylePath);
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                var applied = GameConfigSO.Instance.RingTexture;
+                int current = applied.HasValue ? (int)applied.Value : PerLevel;
+                if (pickedTexture == NoPick) pickedTexture = current;
+                EditorGUILayout.LabelField($"Ring Texture  ·  in use: {TextureName(current)}", EditorStyles.boldLabel);
+                if (style == null)
+                {
+                    EditorGUILayout.HelpBox($"No PieceStyle at {RingAssetSetup.StylePath}.", MessageType.Warning);
+                    return;
+                }
+
+                var choices = new System.Collections.Generic.List<int> { PerLevel };
+                foreach (var look in style.finishes) choices.Add((int)look.finish);
+                int columns = Mathf.Max(1, Mathf.FloorToInt((position.width - 30f) / (ThumbW + 16f)));
+                for (int i = 0; i < choices.Count; i += columns)
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        for (int k = i; k < Mathf.Min(i + columns, choices.Count); k++) DrawTextureChoice(choices[k], current);
+                        GUILayout.FlexibleSpace();
+                    }
+
+                using (new EditorGUI.DisabledScope(pickedTexture == current))
+                    if (GUILayout.Button(pickedTexture == current ? "Applied" : $"Apply {TextureName(pickedTexture)}", GUILayout.Height(ButtonH)))
+                        ApplyRingTexture(pickedTexture);
+            }
+        }
+
+        static GUIStyle textureLabel;
+        static GUIStyle TextureLabel => textureLabel ??= new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter };
+
+        static string TextureName(int t) => t == PerLevel ? "Per level" : ((Finish)t).ToString();
+
+        void DrawTextureChoice(int t, int current)
+        {
+            var old = GUI.backgroundColor;
+            if (t == pickedTexture) GUI.backgroundColor = new Color(0.45f, 0.8f, 1f);
+            var rect = GUILayoutUtility.GetRect(ThumbW + 12f, CellH, GUILayout.Width(ThumbW + 12f));
+            if (GUI.Button(rect, new GUIContent("", t == PerLevel ? "Each ring keeps the finish set in its level." : TextureName(t))))
+                pickedTexture = t;
+            GUI.backgroundColor = old;
+
+            string label = TextureName(t) + (t == current ? "  ✓" : "");
+            GUI.Label(new Rect(rect.x, rect.yMax - 20f, rect.width, 18f), label, TextureLabel);
+            var thumb = t == PerLevel ? null : Thumbnail((Finish)t);
+            if (thumb != null) GUI.DrawTexture(new Rect(rect.x + 6f, rect.y + 6f, ThumbW, ThumbH), thumb);
+        }
+
+        /// <summary>The body strip shaded like the Ring shader does, in the first palette color (cat tails: their own).</summary>
+        Texture2D Thumbnail(Finish finish)
+        {
+            if (thumbs.TryGetValue(finish, out var cached) && cached != null) return cached;
+            var look = style.GetFinish(finish);
+            var variant = look?.VariantFor(1);
+            var mat = variant != null ? variant.body : look?.body;
+            var atlas = mat != null ? mat.mainTexture : null;
+            string path = atlas != null ? AssetDatabase.GetAssetPath(atlas) : null;
+            if (string.IsNullOrEmpty(path)) return null;
+
+            var src = new Texture2D(2, 2);
+            src.LoadImage(System.IO.File.ReadAllBytes(path)); // the imported texture isn't readable
+            bool ownColor = mat.GetFloat("_TextureColor") > 0.5f;
+            float mid = mat.GetFloat("_MidGray"), strength = mat.GetFloat("_ShadeStrength");
+            Color tint = style.GetColor(0).linear;
+            Vector2 scale = mat.mainTextureScale, offset = mat.mainTextureOffset;
+            const int w = 224, h = 32;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                // The capsule in PathMesh's RingFinal layout, moved onto this atlas by the material's tiling.
+                float u = (0.0625f + 0.875f * (x + 0.5f) / w) * scale.x + offset.x;
+                float v = (0.625f + 0.25f * (y + 0.5f) / h) * scale.y + offset.y;
+                Color c = src.GetPixelBilinear(u, v);
+                if (!ownColor)
+                {
+                    float shade = Mathf.Lerp(1f, c.linear.r / mid, strength);
+                    float a = c.a;
+                    c = new Color(tint.r * shade, tint.g * shade, tint.b * shade).gamma;
+                    c.a = a;
+                }
+                tex.SetPixel(x, y, c);
+            }
+            tex.Apply();
+            DestroyImmediate(src);
+            thumbs[finish] = tex;
+            return tex;
+        }
+
+        static void ApplyRingTexture(int t)
+        {
+            var so = new SerializedObject(GameConfigSO.Instance);
+            so.FindProperty("useRingTexture").boolValue = t != PerLevel;
+            if (t != PerLevel) so.FindProperty("ringTexture").intValue = t;
+            so.ApplyModifiedProperties();
+            AssetDatabase.SaveAssetIfDirty(GameConfigSO.Instance);
+
+            if (!EditorApplication.isPlaying) return;
+            var loader = FindFirstObjectByType<LevelLoader>();
+            if (loader != null) loader.ApplyRingTexture();
         }
 
         // ---------- Boosters ----------

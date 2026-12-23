@@ -118,6 +118,8 @@ namespace RotateRings
                 Destroy(child.gameObject);
             }
             LevelBuilder.Build(level, style, transform);
+            authored.Clear();
+            ApplyFinishes();
             if (Application.isPlaying)
             {
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayMusic(AudioKeys.MUSIC_LEVEL); // runs on across levels
@@ -125,6 +127,33 @@ namespace RotateRings
             }
             if (fitCamera != null) FitCamera();
             if (playIntro && Application.isPlaying) PlayIntro();
+        }
+
+        /// <summary>The finish each piece has in the level file, to go back to when the game texture is turned off.</summary>
+        readonly Dictionary<Piece, Finish> authored = new();
+
+        /// <summary>Re-reads GameConfigSO.RingTexture and redraws the level on screen with it.</summary>
+        public void ApplyRingTexture()
+        {
+            StopIntro(); // parts must be at full size to be laid out
+            ApplyFinishes();
+            foreach (var piece in GetComponentsInChildren<Piece>(true))
+            {
+                if (piece.IsBroken) continue;
+                piece.Rebuild(); // lays its links out too
+                foreach (var arm in piece.GetComponentsInChildren<PieceArm>(true)) arm.Layout();
+            }
+        }
+
+        void ApplyFinishes()
+        {
+            var texture = GameConfigSO.Instance.RingTexture;
+            foreach (var piece in GetComponentsInChildren<Piece>(true))
+            {
+                if (!authored.TryGetValue(piece, out var own)) authored[piece] = own = piece.finish;
+                var wanted = texture ?? own;
+                if (piece.finish != wanted) style.ApplyFinish(piece, wanted);
+            }
         }
 
         /// <summary>Every top-level part of the level (rings, pipes, clamps) scales up from 0, top to bottom.</summary>

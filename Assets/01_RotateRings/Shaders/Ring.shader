@@ -17,6 +17,7 @@ Shader "RotateRings/Ring"
         _AlphaClip ("Alpha Clip", Range(0, 1)) = 0.02
         [Toggle] _BodyTiling ("Tile Body (wood / marble grain)", Float) = 0
         _TileThick ("Body Tile Length (x thickness)", Float) = 6
+        [Toggle] _TextureColor ("Use Texture Colors (ignore the piece color, e.g. cat tails)", Float) = 0
     }
     SubShader
     {
@@ -61,7 +62,7 @@ Shader "RotateRings/Ring"
                 float4 _LightDir;
                 half4 _Color;
                 half _MidGray, _ShadeStrength, _Specular, _Gloss, _AlphaClip;
-                float _BodyTiling, _TileThick;
+                float _BodyTiling, _TileThick, _TextureColor;
             CBUFFER_END
 
             Varyings vert(Attributes v)
@@ -103,7 +104,7 @@ Shader "RotateRings/Ring"
                 clip(tex.a - _AlphaClip);
 
                 half shade = lerp(1.0h, tex.r / _MidGray, _ShadeStrength);
-                half3 col = i.color.rgb * _Color.rgb * shade;
+                half3 col = _TextureColor > 0.5 ? tex.rgb : i.color.rgb * _Color.rgb * shade;
 
                 if (_Specular > 0.001h)
                 {

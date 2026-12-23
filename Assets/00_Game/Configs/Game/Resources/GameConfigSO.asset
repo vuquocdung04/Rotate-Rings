@@ -19,6 +19,8 @@ MonoBehaviour:
   levelsForMultiplier: 0100000003000000060000000a0000000f000000
   giftEveryLevels: 6
   hardEveryLevels: 5
+  useRingTexture: 1
+  ringTexture: 8
   boosters:
   - type: 0
     title: Rocket

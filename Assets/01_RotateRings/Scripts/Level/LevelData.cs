@@ -6,8 +6,8 @@ namespace RotateRings
 {
     public enum PieceKind { Ring, Pipe }
 
-    /// <summary>Body material; every finish is tinted with the piece color.</summary>
-    public enum Finish { Plastic, Wood, Marble }
+    /// <summary>Body material, tinted with the piece color (CatTail has its own fur colors). Saved as a number in the levels: only append.</summary>
+    public enum Finish { Plastic, Wood, Marble, Polkadot, Stripe, Jade, Metal, Gold, CatTail }
 
     /// <summary>
     /// One level, saved as JSON (JsonUtility). Shapes are stored with their full parameters, not as preset names,

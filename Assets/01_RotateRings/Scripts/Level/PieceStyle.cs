@@ -20,6 +20,26 @@ namespace RotateRings
             public Sprite linkSprite;
             [Tooltip("RingFinal-style row the atlas expects (RingExtra atlases only have row 0).")]
             [Range(0, 1)] public int styleRow;
+            [Tooltip("Material of the link stem and sleeve. Empty = the style's link material.")]
+            public Material link;
+            [Tooltip("Chunks the body breaks into (2x2 sheet). Empty = the style's break material.")]
+            public Material chunks;
+            [Tooltip("For textures with their own colors: one look per palette color, in palette order. Empty = tinted with the piece color.")]
+            public List<ColorVariant> variants = new();
+
+            public ColorVariant VariantFor(int colorIndex) =>
+                variants == null || variants.Count == 0 ? null : variants[Mathf.Max(0, colorIndex) % variants.Count];
+        }
+
+        /// <summary>What a palette color turns into in a finish that has its own colors (e.g. which cat tail).</summary>
+        [Serializable]
+        public class ColorVariant
+        {
+            public Material body;
+            public Sprite linkSprite;
+            public Material chunks;
+            [Tooltip("Color of the chunks when the piece breaks.")]
+            public Color breakColor = Color.white;
         }
 
         [Header("Body")]
@@ -92,10 +112,12 @@ namespace RotateRings
 
         public FinishLook GetFinish(Finish f) => finishes.Find(x => x.finish == f);
 
-        /// <summary>Stem sprite for links owned by a piece of this finish.</summary>
-        public Sprite LinkSpriteFor(Finish f)
+        /// <summary>Stem sprite for links owned by this piece.</summary>
+        Sprite LinkSpriteFor(Piece p)
         {
-            var look = GetFinish(f);
+            var look = GetFinish(p.finish);
+            var variant = look?.VariantFor(NearestColorIndex(p.color));
+            if (variant != null && variant.linkSprite != null) return variant.linkSprite;
             return look != null && look.linkSprite != null ? look.linkSprite : linkSprite;
         }
 
@@ -115,7 +137,11 @@ namespace RotateRings
         {
             var look = GetFinish(finish);
             p.finish = finish;
-            p.bodyMaterial = look != null && look.body != null ? look.body : body;
+            var variant = look?.VariantFor(NearestColorIndex(p.color));
+            p.bodyMaterial = variant != null && variant.body != null ? variant.body
+                : look != null && look.body != null ? look.body : body;
+            p.chunkMaterial = variant != null && variant.chunks != null ? variant.chunks : look?.chunks;
+            p.fxColor = variant != null ? variant.breakColor : Color.clear;
             p.styleRow = look != null && look.body != null ? look.styleRow : styleRow;
             foreach (var link in p.GetComponentsInChildren<PieceLink>(true))
                 if (link.GetComponentInParent<Piece>(true) == p)
@@ -130,13 +156,15 @@ namespace RotateRings
         {
             bool gripsPipe = link.child != null && link.child.shape != null && !link.child.shape.TryGetRingCircle(out _, out _);
             bool metal = sleeveSprite != null && gripsPipe;
-            var block = LinkSpriteFor(parent.finish);
+            var block = LinkSpriteFor(parent);
+            var look = GetFinish(parent.finish);
+            var linkMaterial = look != null && look.link != null ? look.link : this.link;
             link.metalSleeve = metal;
             link.stemWidth = stemWidth;
             link.sleeveSize = metal ? clipSize : sleeveSize;
             link.sleeveOffset = metal ? Vector2.zero : sleeveOffset;
-            SetSprite(link.stem, block, this.link);
-            SetSprite(link.sleeve, metal ? sleeveSprite : block, metal ? (sleeveMaterial != null ? sleeveMaterial : clamp) : this.link);
+            SetSprite(link.stem, block, linkMaterial);
+            SetSprite(link.sleeve, metal ? sleeveSprite : block, metal ? (sleeveMaterial != null ? sleeveMaterial : clamp) : linkMaterial);
         }
 
         /// <summary>Sprites with a 9-slice border (link blocks) are drawn sliced so they resize without stretching their ends.</summary>

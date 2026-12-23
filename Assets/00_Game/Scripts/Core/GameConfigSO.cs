@@ -100,6 +100,14 @@ public class GameConfigSO : ScriptableObject
         return (level / every) % 2 == 1 ? LevelDifficulty.Hard : LevelDifficulty.VeryHard;
     }
 
+    [Header("Ring Texture")]
+    [Tooltip("On: every ring in the game uses Ring Texture. Off: each ring keeps the finish set in its level.")]
+    [SerializeField] private bool useRingTexture;
+    [SerializeField] private RotateRings.Finish ringTexture = RotateRings.Finish.Plastic;
+
+    /// <summary>Texture of every ring in the game; null = the one set per ring in the level.</summary>
+    public RotateRings.Finish? RingTexture => useRingTexture ? ringTexture : (RotateRings.Finish?)null;
+
     [Header("Boosters")]
     [Tooltip("Buy popup texts, icon, price; count and lock of a new player.")]
     [SerializeField] private List<RotateRings.BoosterSetting> boosters = new();

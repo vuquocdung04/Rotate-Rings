@@ -40,6 +40,7 @@ Material:
     - _MidGray: 0.1674215
     - _ShadeStrength: 0.6
     - _Specular: 0
+    - _TextureColor: 0
     - _TileThick: 6
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}

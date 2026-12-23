@@ -4,7 +4,8 @@ namespace RotateRings
 {
     /// <summary>
     /// Bursts a piece into chunks laid out along its path, its arms (piece color) and its links (metal grey).
-    /// Uses tex_sequence_011 (2x2 flipbook of rock chunks): each particle picks one random frame and is tinted.
+    /// Uses a 2x2 sheet of chunks: each particle picks one random frame and is tinted. The body's sheet follows its finish
+    /// (rocks with its pattern, metal shards, fur balls); links always break into plain tex_sequence_011 rocks.
     /// </summary>
     public static class RingBreakFX
     {
@@ -14,7 +15,7 @@ namespace RotateRings
         {
             if (ring.breakMaterial == null) return;
 
-            var ps = Create("RingBreakFX", ring.transform.position, ring.breakMaterial);
+            var ps = Create("RingBreakFX", ring.transform.position, ring.chunkMaterial != null ? ring.chunkMaterial : ring.breakMaterial);
             float t = ring.thickness;
             Vector2 center = ring.Center;
 
@@ -24,7 +25,7 @@ namespace RotateRings
             for (int i = 0; i < count; i++)
             {
                 Vector2 local = ring.shape.Evaluate(length * (i + Random.value) / count, out _);
-                Emit(ps, ring.transform.TransformPoint(local), center, t, ring.color);
+                Emit(ps, ring.transform.TransformPoint(local), center, t, ring.BreakColor);
             }
 
             // Arms go with the piece, same color.
@@ -32,10 +33,12 @@ namespace RotateRings
             {
                 if (arm == null) continue;
                 arm.GetSegment(out Vector2 a, out Vector2 b, out _);
-                EmitAlong(ps, a, b, center, t, ring.color);
+                EmitAlong(ps, a, b, center, t, ring.BreakColor);
             }
 
             // Links (stem + sleeve) go with it too, as grey metal.
+            if (ring.Links.Count == 0) return;
+            if (ring.chunkMaterial != null) ps = Create("LinkBreakFX", ring.transform.position, ring.breakMaterial);
             foreach (var link in ring.Links)
             {
                 if (link == null || link.Parent == null) continue;
